@@ -1748,6 +1748,63 @@
       'CONMEBOL Libertadores'
     ]);
 
+    // リーグ名ごとのディビジョン表記マップ
+    const LEAGUE_DIVISION_MAP = {
+      'Premier League': '1部',
+      'EFL Championship': '2部',
+      'EFL League One': '3部',
+      'EFL League Two': '4部',
+      'LALIGA EA SPORTS': '1部',
+      'LALIGA HYPERMOTION': '2部',
+      'Bundesliga': '1部',
+      '2. Bundesliga': '2部',
+      '3. Liga': '3部',
+      'Serie A Enilive': '1部',
+      'Serie BKT': '2部',
+      "Ligue 1 McDonald's": '1部',
+      'Ligue 2 BKT': '2部',
+      'Eredivisie': '1部',
+      'Liga Portugal': '1部',
+      'Scottish Premiership': '1部',
+      'Süper Lig': '1部',
+      '1A Pro League': '1部',
+      'Ö. Bundesliga': '1部',
+      'Super League': '1部',
+      '3F Superliga': '1部',
+      'Eliteserien': '1部',
+      'Allsvenskan': '1部',
+      'PKO BP Ekstraklasa': '1部',
+      'SuperLiga': '1部',
+      'SSE Airtricity PD': '1部',
+      'Liga BBVA MX': '1部',
+      'MLS': '1部',
+      'Roshn Saudi League': '1部',
+      'LPF Argentina': '1部',
+      'K League 1': '1部',
+      'A-League': '1部',
+      'ISL': '1部',
+      'CSL': '1部',
+      'CONMEBOL Libertadores': '南米大会',
+      'Rest of World': 'その他',
+      'Barclays WSL': '女子1部',
+      'Liga F': '女子1部',
+      'Arkema PL': '女子1部',
+      'Google Pixel FBL': '女子1部',
+      'NWSL': '女子1部',
+      'Serie A Femminile': '女子1部',
+      "Men's National": '男子代表',
+      "Women's National": '女子代表'
+    };
+
+    // 国名・ディビジョンラベルを生成するヘルパー
+    function getCountryDivisionLabel(team) {
+      const div = LEAGUE_DIVISION_MAP[team.league] || '';
+      if (team.category === 'national' || team.category === 'women_national') {
+        return div || team.country;
+      }
+      return div ? `${team.country}・${div}` : team.country;
+    }
+
     // =========================================================================
     // 3. APPLICATION STATE & INITIALIZATION
     // =========================================================================
@@ -2247,7 +2304,10 @@
                   <h4 class="text-sm font-black text-white truncate">${team.jp}</h4>
                   ${isSelected ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black shrink-0 ${badgeClass}">決定</span>` : ''}
                 </div>
-                <p class="text-[11px] text-slate-400 truncate">${team.league}</p>
+                <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/80 text-[10px] font-bold text-slate-200 shrink-0">${getCountryDivisionLabel(team)}</span>
+                  <p class="text-[11px] text-slate-400 truncate">${team.league}</p>
+                </div>
               </div>
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 w-full">
@@ -2281,7 +2341,10 @@
         <div class="min-w-0 flex-1">
           <div class="text-[11px] font-black uppercase tracking-wider ${labelColor}">${label}</div>
           <div class="text-base sm:text-lg font-black text-white truncate">${team.jp}</div>
-          <div class="text-xs text-slate-400 truncate">${team.league} • ${team.country}</div>
+          <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+            <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 shrink-0">${getCountryDivisionLabel(team)}</span>
+            <span class="text-xs text-slate-400 truncate">${team.league}</span>
+          </div>
           <div class="mt-1 flex items-center gap-2">
             ${renderStarsHTML(team.stars)}
             <span class="px-2 py-0.5 rounded bg-lime-300/15 border border-lime-300/40 text-lime-300 text-xs font-black">OVR ${team.ovr}</span>
