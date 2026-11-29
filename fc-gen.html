@@ -205,6 +205,7 @@
             <option value="all">全収録チーム（クラブ＋代表）</option>
             <option value="clubs">クラブチームのみ</option>
             <option value="top5">欧州5大リーグのみ</option>
+            <option value="lower">2部・下部リーグのみ</option>
             <option value="national">代表チームのみ（W杯仕様）</option>
           </select>
         </div>
@@ -226,6 +227,8 @@
               <option value="4.5plus">★4.5以上 (強豪)</option>
               <option value="3.5to4.5">★3.5〜4.5 (中堅)</option>
               <option value="3.5under">★3.5以下 (波乱)</option>
+              <option value="3.0under">★3.0以下 (2部・下位)</option>
+              <option value="2.5under">★2.5以下 (3〜4部・魔境)</option>
             </select>
           </div>
         </div>
@@ -386,7 +389,7 @@
         ブラインド選択をONにすると、お互いの画面をタップして秘密裏にチームを確定でき、2人とも選び終わった瞬間に「KICK OFF!」バナーで同時公開されます。
       </div>
       <div class="text-[11px] text-slate-500 shrink-0">
-        収録データ: FC 27 (26/27) & FC 26 (25/26) 270+チーム
+        収録データ: FC 27 (26/27) & FC 26 (25/26) 360+チーム（各国2〜4部含む）
       </div>
     </footer>
   </main>
@@ -571,6 +574,19 @@
       ['sto', 'ストーク・シティ', 'Stoke City', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 72, 72, 72, '#E03A3E', '#FFFFFF', 'BOTH'],
       ['bir', 'バーミンガム・シティ', 'Birmingham City', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 73, 72, 71, '#0000FF', '#FFFFFF', 'BOTH'],
       ['wre', 'レクサム', 'Wrexham AFC', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 72, 71, 70, '#E4002B', '#FFFFFF', 'BOTH'],
+      ['bla', 'ブラックバーン・ローヴァーズ', 'Blackburn Rovers', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 73, 72, 71, '#009EE0', '#FFFFFF', 'BOTH'],
+      ['mil_ch', 'ミルウォール', 'Millwall', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 71, 71, 72, '#00194A', '#FFFFFF', 'BOTH'],
+      ['bri_c', 'ブリストル・シティ', 'Bristol City', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 72, 72, 71, '#E21836', '#FFFFFF', 'BOTH'],
+      ['qpr', 'クイーンズ・パーク・レンジャーズ', 'QPR', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 71, 71, 71, '#1D5BA4', '#FFFFFF', 'BOTH'],
+      ['swa', 'スウォンジー・シティ', 'Swansea City', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 71, 72, 71, '#FFFFFF', '#000000', 'BOTH'],
+      ['pne', 'プレストン・ノースエンド', 'Preston North End', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 71, 71, 71, '#FFFFFF', '#1B2D52', 'BOTH'],
+      ['shw', 'シェフィールド・ウェンズデイ', 'Sheffield Wednesday', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 71, 71, 70, '#0066B3', '#FFFFFF', 'BOTH'],
+      ['der', 'ダービー・カウンティ', 'Derby County', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 71, 71, 70, '#FFFFFF', '#000000', 'BOTH'],
+      ['por_ch', 'ポーツマス', 'Portsmouth', 'EFL Championship', 'イングランド', 'club', 3.0, 70, 70, 70, 70, '#001489', '#FFFFFF', 'BOTH'],
+      ['oxf', 'オックスフォード・U', 'Oxford United', 'EFL Championship', 'イングランド', 'club', 3.0, 70, 70, 70, 69, '#FFDD00', '#00235D', 'BOTH'],
+      ['car', 'カーディフ・シティ', 'Cardiff City', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 71, 71, 70, '#0070B5', '#FFFFFF', 'BOTH'],
+      ['lut', 'ルートン・タウン', 'Luton Town', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 72, 72, 71, '#F78F1E', '#002D62', 'BOTH'],
+      ['ply', 'プリマス・アーガイル', 'Plymouth Argyle', 'EFL Championship', 'イングランド', 'club', 3.0, 70, 70, 70, 69, '#00573F', '#FFFFFF', 'BOTH'],
 
       // --- LALIGA EA SPORTS (SPAIN) ---
       ['rma', 'レアル・マドリード', 'Real Madrid', 'LALIGA EA SPORTS', 'スペイン', 'club', 5.0, 87, 89, 86, 85, '#FFFFFF', '#FEBE10', 'BOTH'],
@@ -592,6 +608,24 @@
       ['ala', 'アラベス', 'Deportivo Alavés', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 75, 75, 75, 75, '#00529F', '#FFFFFF', 'BOTH'],
       ['lev', 'レバンテ', 'Levante UD', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 75, 75, 75, 74, '#005CA9', '#B5192B', 'BOTH'],
 
+      // --- LALIGA HYPERMOTION (SPAIN 2ND DIVISION) ---
+      ['dep', 'デポルティーボ・ラ・コルーニャ', 'RC Deportivo', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 72, 73, 72, 71, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['zar', 'レアル・サラゴサ', 'Real Zaragoza', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 71, 72, 71, 71, '#FFFFFF', '#005CA9', 'BOTH'],
+      ['gij', 'スポルティング・ヒホン', 'Real Sporting', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 71, 71, 71, 71, '#E30613', '#FFFFFF', 'BOTH'],
+      ['ovi', 'レアル・オビエド', 'Real Oviedo', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 72, 72, 72, 72, '#004A99', '#FFFFFF', 'BOTH'],
+      ['rac_s', 'ラシン・サンタンデール', 'R. Racing Club', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 72, 73, 72, 71, '#009A44', '#FFFFFF', 'BOTH'],
+      ['gra', 'グラナダCF', 'Granada CF', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 73, 73, 73, 72, '#E30613', '#FFFFFF', 'BOTH'],
+      ['alm', 'UDアルメリア', 'UD Almería', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 73, 74, 73, 72, '#EE1C25', '#FFFFFF', 'BOTH'],
+      ['cad', 'カディスCF', 'Cádiz CF', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 72, 72, 72, 72, '#FFDD00', '#004A99', 'BOTH'],
+      ['elc', 'エルチェCF', 'Elche CF', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 72, 72, 72, 72, '#FFFFFF', '#008A44', 'BOTH'],
+      ['eib', 'SDエイバル', 'SD Eibar', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 71, 71, 71, 71, '#8E1B3E', '#004A99', 'BOTH'],
+      ['mal_2', 'マラガCF', 'Málaga CF', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 71, 71, 71, 70, '#009EE0', '#FFFFFF', 'BOTH'],
+      ['ten', 'CDテネリフェ', 'CD Tenerife', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 70, 70, 70, 70, '#FFFFFF', '#005CA9', 'BOTH'],
+      ['hue', 'SDウエスカ', 'SD Huesca', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 70, 70, 70, 70, '#8E1B3E', '#003399', 'BOTH'],
+      ['bur_s', 'ブルゴスCF', 'Burgos CF', 'LALIGA HYPERMOTION', 'スペイン', 'club', 3.0, 70, 70, 70, 71, '#FFFFFF', '#000000', 'BOTH'],
+      ['cor_s', 'コルドバCF', 'Córdoba CF', 'LALIGA HYPERMOTION', 'スペイン', 'club', 2.5, 69, 69, 69, 69, '#008A44', '#FFFFFF', 'BOTH'],
+      ['alb', 'アルバセテ', 'Albacete BP', 'LALIGA HYPERMOTION', 'スペイン', 'club', 2.5, 69, 70, 69, 69, '#FFFFFF', '#E30613', 'BOTH'],
+
       // --- BUNDESLIGA (GERMANY) ---
       ['bay', 'バイエルン・ミュンヘン', 'FC Bayern München', 'Bundesliga', 'ドイツ', 'club', 5.0, 86, 87, 86, 84, '#DC052D', '#FFFFFF', 'BOTH'],
       ['b04', 'レバークーゼン', 'Bayer 04 Leverkusen', 'Bundesliga', 'ドイツ', 'club', 4.5, 84, 84, 84, 83, '#E32221', '#000000', 'BOTH'],
@@ -610,6 +644,36 @@
       ['hsv', 'ハンブルガーSV', 'Hamburger SV', 'Bundesliga', 'ドイツ', 'club', 3.5, 75, 76, 75, 74, '#0A3F86', '#FFFFFF', 'BOTH'],
       ['koe', '1.FCケルン', '1. FC Köln', 'Bundesliga', 'ドイツ', 'club', 3.5, 75, 75, 75, 75, '#ED1C24', '#FFFFFF', 'BOTH'],
       ['stp', 'ザンクトパウリ', 'FC St. Pauli', 'Bundesliga', 'ドイツ', 'club', 3.5, 74, 74, 74, 74, '#624A3E', '#FFFFFF', 'BOTH'],
+
+      // --- 2. BUNDESLIGA (GERMANY 2ND DIVISION) ---
+      ['s04', 'シャルケ04', 'FC Schalke 04', '2. Bundesliga', 'ドイツ', 'club', 3.0, 72, 73, 72, 71, '#004D9D', '#FFFFFF', 'BOTH'],
+      ['bsc', 'ヘルタ・ベルリン', 'Hertha BSC', '2. Bundesliga', 'ドイツ', 'club', 3.0, 72, 73, 72, 71, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['h96', 'ハノーファー96', 'Hannover 96', '2. Bundesliga', 'ドイツ', 'club', 3.0, 72, 72, 72, 72, '#E30613', '#000000', 'BOTH'],
+      ['f95', 'フォルトゥナ・デュッセルドルフ', 'Fortuna Düsseldorf', '2. Bundesliga', 'ドイツ', 'club', 3.0, 72, 73, 72, 71, '#E30613', '#FFFFFF', 'BOTH'],
+      ['fck_g', 'カイザースラウテルン', '1. FC Kaiserslautern', '2. Bundesliga', 'ドイツ', 'club', 3.0, 72, 72, 72, 71, '#E30613', '#FFFFFF', 'BOTH'],
+      ['fcn_g', '1.FCニュルンベルク', '1. FC Nürnberg', '2. Bundesliga', 'ドイツ', 'club', 3.0, 71, 71, 71, 71, '#8A1538', '#FFFFFF', 'BOTH'],
+      ['ksc', 'カールスルーエSC', 'Karlsruher SC', '2. Bundesliga', 'ドイツ', 'club', 3.0, 71, 72, 71, 71, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['scp_g', 'SCパダーボルン', 'SC Paderborn 07', '2. Bundesliga', 'ドイツ', 'club', 3.0, 71, 72, 71, 70, '#005CA9', '#000000', 'BOTH'],
+      ['sgf', 'グロイター・フュルト', 'SpVgg Greuther Fürth', '2. Bundesliga', 'ドイツ', 'club', 3.0, 70, 70, 70, 70, '#009A44', '#FFFFFF', 'BOTH'],
+      ['fcm', '1.FCマクデブルク', '1. FC Magdeburg', '2. Bundesliga', 'ドイツ', 'club', 3.0, 71, 72, 71, 70, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['sve', 'SVエルヴァースベルク', 'SV Elversberg', '2. Bundesliga', 'ドイツ', 'club', 3.0, 71, 72, 71, 70, '#000000', '#FFFFFF', 'BOTH'],
+      ['svd', 'ダルムシュタット98', 'SV Darmstadt 98', '2. Bundesliga', 'ドイツ', 'club', 3.0, 71, 71, 71, 71, '#004A99', '#FFFFFF', 'BOTH'],
+      ['boc_g', 'VfLボーフム', 'VfL Bochum 1848', '2. Bundesliga', 'ドイツ', 'club', 3.0, 72, 72, 72, 72, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['ebs', 'ブラウンシュヴァイク', 'Eintracht Braunschweig', '2. Bundesliga', 'ドイツ', 'club', 2.5, 69, 69, 69, 69, '#FFDD00', '#004A99', 'BOTH'],
+
+      // --- 3. LIGA (GERMANY 3RD DIVISION) ---
+      ['m60', 'TSV1860ミュンヘン', 'TSV 1860 München', '3. Liga', 'ドイツ', 'club', 2.5, 66, 66, 66, 65, '#009EE0', '#FFFFFF', 'BOTH'],
+      ['sgd', 'ディナモ・ドレスデン', 'SG Dynamo Dresden', '3. Liga', 'ドイツ', 'club', 2.5, 68, 68, 68, 67, '#FFDD00', '#000000', 'BOTH'],
+      ['dsc', 'アルミニア・ビーレフェルト', 'Arminia Bielefeld', '3. Liga', 'ドイツ', 'club', 2.5, 67, 67, 67, 67, '#004A99', '#000000', 'BOTH'],
+      ['fch_g', 'ハンザ・ロストック', 'F.C. Hansa Rostock', '3. Liga', 'ドイツ', 'club', 2.5, 67, 67, 67, 66, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['fce_g', 'エネルギー・コットブス', 'FC Energie Cottbus', '3. Liga', 'ドイツ', 'club', 2.0, 65, 66, 65, 64, '#E30613', '#FFFFFF', 'BOTH'],
+      ['rwe', 'ロートヴァイス・エッセン', 'Rot-Weiss Essen', '3. Liga', 'ドイツ', 'club', 2.0, 65, 65, 65, 65, '#E30613', '#FFFFFF', 'BOTH'],
+      ['fcs', '1.FCザールブリュッケン', '1. FC Saarbrücken', '3. Liga', 'ドイツ', 'club', 2.5, 67, 67, 67, 66, '#004A99', '#000000', 'BOTH'],
+      ['fci', 'FCインゴルシュタット', 'FC Ingolstadt 04', '3. Liga', 'ドイツ', 'club', 2.5, 66, 66, 66, 66, '#000000', '#E30613', 'BOTH'],
+      ['vfl_o', 'VfLオスナブリュック', 'VfL Osnabrück', '3. Liga', 'ドイツ', 'club', 2.0, 65, 65, 65, 65, '#5E2D79', '#FFFFFF', 'BOTH'],
+      ['svw_w', 'ヴェーエン・ヴィースバーデン', 'SV Wehen Wiesbaden', '3. Liga', 'ドイツ', 'club', 2.5, 66, 67, 66, 65, '#E30613', '#000000', 'BOTH'],
+      ['svs', 'SVザントハウゼン', 'SV Sandhausen', '3. Liga', 'ドイツ', 'club', 2.0, 65, 65, 65, 65, '#000000', '#FFFFFF', 'BOTH'],
+      ['wal', 'ヴァルトホーフ・マンハイム', 'SV Waldhof Mannheim', '3. Liga', 'ドイツ', 'club', 2.0, 65, 65, 65, 64, '#005CA9', '#000000', 'BOTH'],
 
       // --- SERIE A ENILIVE (ITALY - including EA FC unlicensed names) ---
       ['lom', 'ロンバルディアFC (インテル)', 'Lombardia FC (Inter)', 'Serie A Enilive', 'イタリア', 'club', 5.0, 85, 86, 85, 84, '#010E80', '#000000', 'BOTH'],
@@ -630,6 +694,22 @@
       ['ver', 'エラス・ヴェローナ', 'Hellas Verona', 'Serie A Enilive', 'イタリア', 'club', 3.5, 74, 74, 74, 74, '#002D72', '#FFCD00', 'BOTH'],
       ['sas', 'サッスオーロ', 'Sassuolo', 'Serie A Enilive', 'イタリア', 'club', 3.5, 75, 76, 75, 74, '#00A752', '#000000', 'BOTH'],
 
+      // --- SERIE BKT (ITALY 2ND DIVISION) ---
+      ['sam', 'サンプドリア', 'Sampdoria', 'Serie BKT', 'イタリア', 'club', 3.0, 72, 72, 72, 71, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['pal', 'パレルモ', 'Palermo', 'Serie BKT', 'イタリア', 'club', 3.0, 72, 73, 72, 71, '#F7A8B8', '#000000', 'BOTH'],
+      ['cre', 'クレモネーゼ', 'Cremonese', 'Serie BKT', 'イタリア', 'club', 3.0, 72, 72, 72, 72, '#808080', '#E30613', 'BOTH'],
+      ['spe', 'スペツィア', 'Spezia', 'Serie BKT', 'イタリア', 'club', 3.0, 72, 72, 72, 72, '#FFFFFF', '#000000', 'BOTH'],
+      ['pis', 'ピサSC', 'Pisa SC', 'Serie BKT', 'イタリア', 'club', 3.0, 72, 72, 72, 71, '#004A99', '#000000', 'BOTH'],
+      ['bar_i', 'SSCバーリ', 'Bari', 'Serie BKT', 'イタリア', 'club', 3.0, 71, 71, 71, 71, '#FFFFFF', '#E30613', 'BOTH'],
+      ['fro', 'フロジノーネ', 'Frosinone', 'Serie BKT', 'イタリア', 'club', 3.0, 71, 71, 71, 71, '#FFDD00', '#004A99', 'BOTH'],
+      ['sal', 'サレルニターナ', 'Salernitana', 'Serie BKT', 'イタリア', 'club', 3.0, 71, 71, 71, 70, '#8A1538', '#FFFFFF', 'BOTH'],
+      ['bre_i', 'ブレシア', 'Brescia', 'Serie BKT', 'イタリア', 'club', 3.0, 70, 70, 70, 70, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['mod', 'モデナFC', 'Modena', 'Serie BKT', 'イタリア', 'club', 3.0, 70, 70, 70, 70, '#FFDD00', '#003399', 'BOTH'],
+      ['cat', 'カタンザーロ', 'Catanzaro', 'Serie BKT', 'イタリア', 'club', 3.0, 70, 71, 70, 69, '#FFDD00', '#E30613', 'BOTH'],
+      ['ces', 'チェゼーナ', 'Cesena', 'Serie BKT', 'イタリア', 'club', 2.5, 69, 70, 69, 69, '#FFFFFF', '#000000', 'BOTH'],
+      ['ven_i', 'ヴェネツィア', 'Venezia FC', 'Serie BKT', 'イタリア', 'club', 3.0, 72, 72, 72, 71, '#000000', '#FF6600', 'BOTH'],
+      ['emp_i', 'エンポリ', 'Empoli', 'Serie BKT', 'イタリア', 'club', 3.0, 72, 72, 72, 72, '#005CA9', '#FFFFFF', 'BOTH'],
+
       // --- LIGUE 1 MCDONALD'S (FRANCE) ---
       ['psg', 'パリ・サンジェルマン', 'Paris Saint-Germain', "Ligue 1 McDonald's", 'フランス', 'club', 5.0, 85, 86, 85, 84, '#004170', '#DA291C', 'BOTH'],
       ['asm', 'ASモナコ', 'AS Monaco', "Ligue 1 McDonald's", 'フランス', 'club', 4.5, 81, 82, 81, 79, '#E51B23', '#FFFFFF', 'BOTH'],
@@ -644,6 +724,21 @@
       ['tfc', 'トゥールーズ', 'Toulouse FC', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 75, 75, 75, 75, '#5E2D79', '#FFFFFF', 'BOTH'],
       ['fcn', 'FCナント', 'FC Nantes', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 75, 75, 75, 74, '#FFED00', '#009A44', 'BOTH'],
       ['pfc', 'パリFC', 'Paris FC', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 74, 74, 74, 74, '#1B365D', '#FFFFFF', 'BOTH'],
+
+      // --- LIGUE 2 BKT (FRANCE 2ND DIVISION) ---
+      ['met', 'FCメス', 'FC Metz', 'Ligue 2 BKT', 'フランス', 'club', 3.0, 72, 72, 72, 71, '#8A1538', '#FFFFFF', 'BOTH'],
+      ['lor', 'FCロリアン', 'FC Lorient', 'Ligue 2 BKT', 'フランス', 'club', 3.0, 72, 73, 72, 71, '#FF6600', '#000000', 'BOTH'],
+      ['asse', 'サンテティエンヌ', 'AS Saint-Étienne', 'Ligue 2 BKT', 'フランス', 'club', 3.0, 72, 72, 72, 71, '#008A44', '#FFFFFF', 'BOTH'],
+      ['eag', 'EAギャンガン', 'EA Guingamp', 'Ligue 2 BKT', 'フランス', 'club', 3.0, 70, 70, 70, 70, '#E30613', '#000000', 'BOTH'],
+      ['smc', 'SMカーン', 'SM Caen', 'Ligue 2 BKT', 'フランス', 'club', 3.0, 70, 70, 70, 69, '#004A99', '#E30613', 'BOTH'],
+      ['asc', 'アミアンSC', 'Amiens SC', 'Ligue 2 BKT', 'フランス', 'club', 2.5, 69, 69, 69, 69, '#FFFFFF', '#000000', 'BOTH'],
+      ['scb_f', 'SCバスティア', 'SC Bastia', 'Ligue 2 BKT', 'フランス', 'club', 2.5, 69, 69, 69, 69, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['aca', 'ACアジャクシオ', 'AC Ajaccio', 'Ligue 2 BKT', 'フランス', 'club', 2.5, 69, 69, 69, 69, '#E30613', '#FFFFFF', 'BOTH'],
+      ['gf38', 'グルノーブル', 'Grenoble Foot 38', 'Ligue 2 BKT', 'フランス', 'club', 2.5, 69, 69, 69, 69, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['estac', 'トロワAC', 'ESTAC Troyes', 'Ligue 2 BKT', 'フランス', 'club', 2.5, 69, 70, 69, 68, '#004A99', '#FFFFFF', 'BOTH'],
+      ['cf63', 'クレルモン・フット', 'Clermont Foot 63', 'Ligue 2 BKT', 'フランス', 'club', 3.0, 70, 70, 70, 70, '#E30613', '#002D72', 'BOTH'],
+      ['lav', 'スタッド・ラヴァル', 'Stade Lavallois', 'Ligue 2 BKT', 'フランス', 'club', 2.5, 69, 69, 69, 69, '#FF6600', '#000000', 'BOTH'],
+      ['red', 'レッドスターFC', 'Red Star FC', 'Ligue 2 BKT', 'フランス', 'club', 2.5, 68, 68, 68, 68, '#008A44', '#FFFFFF', 'BOTH'],
 
       // --- OTHER EUROPEAN LEAGUES (EREDIVISIE, PORTUGAL, SCOTLAND, TURKEY, BELGIUM, etc.) ---
       ['psv', 'PSVアイントホーフェン', 'PSV', 'Eredivisie', 'オランダ', 'club', 4.0, 80, 81, 80, 78, '#ED1C24', '#FFFFFF', 'BOTH'],
@@ -728,15 +823,67 @@
       ['poh', '浦項スティーラーズ', 'Pohang Steelers', 'K League 1', '韓国', 'club', 3.0, 69, 70, 69, 68, '#000000', '#D71920', 'BOTH'],
       ['syd', 'シドニーFC', 'Sydney FC', 'A-League', 'オーストラリア', 'club', 2.5, 68, 69, 68, 67, '#6CABDD', '#002B49', 'BOTH'],
       ['mvc', 'メルボルン・ビクトリー', 'Melbourne Victory', 'A-League', 'オーストラリア', 'club', 2.5, 68, 68, 68, 67, '#002B49', '#FFFFFF', 'BOTH'],
+      ['wsw', 'ウェスタン・シドニー', 'Western Sydney Wanderers', 'A-League', 'オーストラリア', 'club', 2.5, 67, 68, 67, 66, '#E30613', '#000000', 'BOTH'],
+      ['ccm', 'セントラルコースト', 'Central Coast Mariners', 'A-League', 'オーストラリア', 'club', 2.5, 67, 67, 67, 66, '#FFDD00', '#002B49', 'BOTH'],
+      ['bri_a', 'ブリスベン・ロアー', 'Brisbane Roar', 'A-League', 'オーストラリア', 'club', 2.0, 65, 65, 65, 64, '#FF6600', '#000000', 'BOTH'],
       ['mb', 'モフン・バガンSG', 'Mohun Bagan SG', 'ISL', 'インド', 'club', 2.0, 64, 65, 64, 63, '#7A1C24', '#006838', 'BOTH'],
+      ['mcfc_i', 'ムンバイ・シティFC', 'Mumbai City FC', 'ISL', 'インド', 'club', 2.0, 63, 64, 63, 62, '#6CABDD', '#002B49', 'BOTH'],
+      ['bfc_i', 'ベンガルールFC', 'Bengaluru FC', 'ISL', 'インド', 'club', 2.0, 62, 62, 62, 61, '#004A99', '#FFFFFF', 'BOTH'],
+      ['kbf_i', 'ケララ・ブラスターズ', 'Kerala Blasters FC', 'ISL', 'インド', 'club', 1.5, 61, 61, 61, 60, '#FFDD00', '#004A99', 'BOTH'],
 
-      // --- LOWER DIVISION / FUN UNDERDOGS (1.5 - 2.5 STARS FOR CHAOS!) ---
+      // --- ADDITIONAL EUROPE 1ST DIVISIONS (★2.5 - 3.0) ---
+      ['leg', 'レギア・ワルシャワ', 'Legia Warszawa', 'PKO BP Ekstraklasa', 'ポーランド', 'club', 3.0, 71, 72, 71, 70, '#FFFFFF', '#008A44', 'BOTH'],
+      ['lec', 'レフ・ポズナン', 'Lech Poznań', 'PKO BP Ekstraklasa', 'ポーランド', 'club', 3.0, 71, 71, 71, 70, '#004A99', '#FFFFFF', 'BOTH'],
+      ['mff', 'マルメFF', 'Malmö FF', 'Allsvenskan', 'スウェーデン', 'club', 3.0, 72, 73, 72, 71, '#6CABDD', '#FFFFFF', 'BOTH'],
+      ['aik', 'AIKソルナ', 'AIK', 'Allsvenskan', 'スウェーデン', 'club', 2.5, 68, 68, 68, 68, '#000000', '#FFDD00', 'BOTH'],
+      ['dif', 'ユールゴーデンIF', 'Djurgårdens IF', 'Allsvenskan', 'スウェーデン', 'club', 2.5, 69, 69, 69, 69, '#005CA9', '#6CABDD', 'BOTH'],
+      ['fcsb', 'FCSB', 'FCSB', 'SuperLiga', 'ルーマニア', 'club', 3.0, 71, 72, 71, 70, '#E30613', '#004A99', 'BOTH'],
+      ['cfr', 'CFRクルジュ', 'CFR 1907 Cluj', 'SuperLiga', 'ルーマニア', 'club', 3.0, 70, 70, 70, 70, '#8A1538', '#FFFFFF', 'BOTH'],
+      ['shg', '上海海港', 'Shanghai Port', 'CSL', '中国', 'club', 3.0, 71, 73, 71, 69, '#E30613', '#FFFFFF', 'BOTH'],
+      ['sdt', '山東泰山', 'Shandong Taishan', 'CSL', '中国', 'club', 2.5, 69, 70, 69, 68, '#FF6600', '#FFFFFF', 'BOTH'],
+      ['suw', '水原FC', 'Suwon FC', 'K League 1', '韓国', 'club', 2.5, 67, 68, 67, 66, '#004A99', '#E30613', 'BOTH'],
+      ['dae', '大邱FC', 'Daegu FC', 'K League 1', '韓国', 'club', 2.5, 67, 68, 67, 66, '#6CABDD', '#FFFFFF', 'BOTH'],
+
+      // --- EFL LEAGUE ONE (ENGLAND 3RD DIVISION) ---
+      ['cha', 'チャールトン・アスレティック', 'Charlton Athletic', 'EFL League One', 'イングランド', 'club', 2.5, 67, 67, 67, 67, '#D4021D', '#FFFFFF', 'BOTH'],
+      ['bol_e', 'ボルトン・ワンダラーズ', 'Bolton Wanderers', 'EFL League One', 'イングランド', 'club', 2.5, 68, 68, 68, 67, '#FFFFFF', '#263C7E', 'BOTH'],
+      ['blp', 'ブラックプール', 'Blackpool', 'EFL League One', 'イングランド', 'club', 2.5, 67, 67, 67, 67, '#F68712', '#FFFFFF', 'BOTH'],
+      ['hud', 'ハダースフィールド・タウン', 'Huddersfield Town', 'EFL League One', 'イングランド', 'club', 2.5, 68, 68, 68, 68, '#0E63AD', '#FFFFFF', 'BOTH'],
+      ['bar_e', 'バーンズリー', 'Barnsley', 'EFL League One', 'イングランド', 'club', 2.5, 67, 67, 67, 66, '#E30613', '#FFFFFF', 'BOTH'],
+      ['wig', 'ウィガン・アスレティック', 'Wigan Athletic', 'EFL League One', 'イングランド', 'club', 2.5, 67, 67, 67, 67, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['rea', 'レディング', 'Reading', 'EFL League One', 'イングランド', 'club', 2.5, 66, 67, 66, 65, '#004494', '#FFFFFF', 'BOTH'],
+      ['pet', 'ピーターバラ・U', 'Peterborough United', 'EFL League One', 'イングランド', 'club', 2.5, 66, 67, 66, 65, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['wyc', 'ウィコム・ワンダラーズ', 'Wycombe Wanderers', 'EFL League One', 'イングランド', 'club', 2.5, 67, 67, 67, 66, '#002D72', '#6CABDD', 'BOTH'],
+      ['stk_c', 'ストックポート・カウンティ', 'Stockport County', 'EFL League One', 'イングランド', 'club', 2.5, 67, 67, 67, 66, '#004A99', '#FFFFFF', 'BOTH'],
+      ['rot', 'ロザラム・ユナイテッド', 'Rotherham United', 'EFL League One', 'イングランド', 'club', 2.5, 67, 67, 67, 67, '#E30613', '#FFFFFF', 'BOTH'],
+      ['lin', 'リンカーン・シティ', 'Lincoln City', 'EFL League One', 'イングランド', 'club', 2.5, 66, 66, 66, 66, '#E30613', '#FFFFFF', 'BOTH'],
+      ['exe', 'エクセター・シティ', 'Exeter City', 'EFL League One', 'イングランド', 'club', 2.0, 65, 65, 65, 64, '#E30613', '#FFFFFF', 'BOTH'],
+      ['man_t', 'マンスフィールド・タウン', 'Mansfield Town', 'EFL League One', 'イングランド', 'club', 2.0, 65, 65, 65, 65, '#FFDD00', '#004A99', 'BOTH'],
       ['not', 'ノッツ・カウンティ', 'Notts County', 'EFL League One', 'イングランド', 'club', 2.0, 64, 64, 64, 63, '#000000', '#FFFFFF', 'BOTH'],
       ['afc_w', 'AFCウィンブルドン', 'AFC Wimbledon', 'EFL League One', 'イングランド', 'club', 2.0, 64, 64, 64, 63, '#003399', '#FFDD00', 'BOTH'],
+
+      // --- EFL LEAGUE TWO (ENGLAND 4TH DIVISION) & IRELAND (★1.5 - 2.0 CHAOS!) ---
+      ['bra_c', 'ブラッドフォード・シティ', 'Bradford City', 'EFL League Two', 'イングランド', 'club', 2.0, 63, 63, 63, 63, '#7A1C24', '#F5A12D', 'BOTH'],
+      ['mkd', 'MKドンズ', 'MK Dons', 'EFL League Two', 'イングランド', 'club', 2.0, 63, 64, 63, 62, '#FFFFFF', '#000000', 'BOTH'],
+      ['don', 'ドンカスター・ローヴァーズ', 'Doncaster Rovers', 'EFL League Two', 'イングランド', 'club', 2.0, 63, 63, 63, 63, '#E30613', '#FFFFFF', 'BOTH'],
+      ['pva', 'ポート・ヴェイル', 'Port Vale', 'EFL League Two', 'イングランド', 'club', 2.0, 63, 63, 63, 63, '#FFFFFF', '#000000', 'BOTH'],
+      ['wal_e', 'ウォルソール', 'Walsall', 'EFL League Two', 'イングランド', 'club', 2.0, 63, 63, 63, 62, '#E30613', '#FFFFFF', 'BOTH'],
+      ['chs', 'チェスターフィールド', 'Chesterfield', 'EFL League Two', 'イングランド', 'club', 2.0, 63, 63, 63, 62, '#004A99', '#FFFFFF', 'BOTH'],
+      ['gil', 'ジリンガム', 'Gillingham', 'EFL League Two', 'イングランド', 'club', 2.0, 62, 62, 62, 62, '#004A99', '#FFFFFF', 'BOTH'],
+      ['sal_c', 'サルフォード・シティ', 'Salford City', 'EFL League Two', 'イングランド', 'club', 2.0, 62, 62, 62, 62, '#E30613', '#000000', 'BOTH'],
+      ['col_u', 'コルチェスター・U', 'Colchester United', 'EFL League Two', 'イングランド', 'club', 2.0, 62, 62, 62, 61, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['cre_a', 'クルー・アレクサンドラ', 'Crewe Alexandra', 'EFL League Two', 'イングランド', 'club', 2.0, 62, 62, 62, 62, '#E30613', '#FFFFFF', 'BOTH'],
+      ['gri', 'グリムズビー・タウン', 'Grimsby Town', 'EFL League Two', 'イングランド', 'club', 2.0, 62, 62, 62, 61, '#000000', '#FFFFFF', 'BOTH'],
+      ['swi', 'スウィンドン・タウン', 'Swindon Town', 'EFL League Two', 'イングランド', 'club', 2.0, 62, 62, 62, 61, '#E30613', '#FFFFFF', 'BOTH'],
+      ['tra_r', 'トレンメア・ローヴァーズ', 'Tranmere Rovers', 'EFL League Two', 'イングランド', 'club', 1.5, 61, 61, 61, 61, '#FFFFFF', '#004A99', 'BOTH'],
+      ['new_c', 'ニューポート・カウンティ', 'Newport County', 'EFL League Two', 'イングランド', 'club', 1.5, 61, 61, 61, 60, '#F5A12D', '#000000', 'BOTH'],
+      ['fle', 'フリートウッド・タウン', 'Fleetwood Town', 'EFL League Two', 'イングランド', 'club', 2.0, 62, 62, 62, 62, '#E30613', '#FFFFFF', 'BOTH'],
       ['acc', 'アクリントン・スタンリー', 'Accrington Stanley', 'EFL League Two', 'イングランド', 'club', 1.5, 60, 60, 60, 59, '#E30613', '#FFFFFF', 'BOTH'],
       ['har', 'ハロゲート・タウン', 'Harrogate Town', 'EFL League Two', 'イングランド', 'club', 1.5, 60, 60, 60, 59, '#FFCC00', '#000000', 'FC26'],
       ['sham', 'シャムロック・ローヴァーズ', 'Shamrock Rovers', 'SSE Airtricity PD', 'アイルランド', 'club', 2.0, 63, 64, 63, 62, '#00843D', '#FFFFFF', 'BOTH'],
       ['bohe', 'ボヘミアンFC', 'Bohemian FC', 'SSE Airtricity PD', 'アイルランド', 'club', 2.0, 61, 62, 61, 60, '#D71920', '#000000', 'BOTH'],
+      ['der_i', 'デリー・シティ', 'Derry City', 'SSE Airtricity PD', 'アイルランド', 'club', 2.0, 62, 62, 62, 61, '#E30613', '#FFFFFF', 'BOTH'],
+      ['stp_i', 'セント・パトリックス', "St. Patrick's Athletic", 'SSE Airtricity PD', 'アイルランド', 'club', 2.0, 62, 62, 62, 61, '#E30613', '#FFFFFF', 'BOTH'],
 
       // --- WOMEN'S TOP CLUBS (Liga F, WSL, Arkema PL, Frauen-Bundesliga, NWSL) ---
       ['fcb_w', 'FCバルセロナ・フェメニ', 'FC Barcelona Femení', 'Liga F', 'スペイン', 'women_club', 5.0, 88, 89, 89, 86, '#A50044', '#004D98', 'BOTH'],
@@ -824,6 +971,17 @@
       "Ligue 1 McDonald's"
     ]);
 
+    const LOWER_LEAGUES = new Set([
+      'EFL Championship',
+      'EFL League One',
+      'EFL League Two',
+      'LALIGA HYPERMOTION',
+      '2. Bundesliga',
+      '3. Liga',
+      'Serie BKT',
+      'Ligue 2 BKT'
+    ]);
+
     // =========================================================================
     // 3. APPLICATION STATE
     // =========================================================================
@@ -888,6 +1046,8 @@
           if (team.category !== 'club' && team.category !== 'women_club') return false;
         } else if (poolFilter === 'top5') {
           if (!TOP_5_LEAGUES.has(team.league)) return false;
+        } else if (poolFilter === 'lower') {
+          if (!LOWER_LEAGUES.has(team.league)) return false;
         } else if (poolFilter === 'national') {
           if (team.category !== 'national' && team.category !== 'women_national') return false;
         }
@@ -896,6 +1056,8 @@
         if (starFilter === '4.5plus' && team.stars < 4.5) return false;
         if (starFilter === '3.5to4.5' && (team.stars < 3.5 || team.stars > 4.5)) return false;
         if (starFilter === '3.5under' && team.stars > 3.5) return false;
+        if (starFilter === '3.0under' && team.stars > 3.0) return false;
+        if (starFilter === '2.5under' && team.stars > 2.5) return false;
 
         return true;
       });
