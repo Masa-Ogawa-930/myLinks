@@ -2235,11 +2235,11 @@
         const label = document.getElementById(`reroll-p${p}-label`);
         const hand = p === 1 ? state.p1Hand : state.p2Hand;
         const left = state.rerollsLeft[p];
-        const bothLocked = Boolean(state.p1SelectedId && state.p2SelectedId);
 
         if (left > 0) {
           label.textContent = `引き直し（残り${left}回）`;
-          btn.disabled = hand.length === 0 || bothLocked;
+          // チーム決定後でも、候補が配られていて残り回数があれば引き直し可能にする
+          btn.disabled = hand.length === 0;
         } else {
           label.textContent = '引き直し不可 (0回)';
           btn.disabled = true;
