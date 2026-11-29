@@ -206,6 +206,8 @@
             <option value="clubs">クラブチームのみ</option>
             <option value="top5">欧州5大リーグのみ</option>
             <option value="lower">2部・下部リーグのみ</option>
+            <option value="conmebol">南米・CONMEBOLのみ</option>
+            <option value="women">女子チームのみ</option>
             <option value="national">代表チームのみ（W杯仕様）</option>
           </select>
         </div>
@@ -389,7 +391,7 @@
         ブラインド選択をONにすると、お互いの画面をタップして秘密裏にチームを確定でき、2人とも選び終わった瞬間に「KICK OFF!」バナーで同時公開されます。
       </div>
       <div class="text-[11px] text-slate-500 shrink-0">
-        収録データ: FC 27 (26/27) & FC 26 (25/26) 360+チーム（各国2〜4部含む）
+        収録データ: FC 27 (26/27) & FC 26 (25/26) 全700+チーム（世界各国1〜4部・CONMEBOL・女子完全網羅）
       </div>
     </footer>
   </main>
@@ -946,22 +948,781 @@
       ['wnat_ita', 'イタリア女子代表', 'Italy (W)', "Women's National", 'イタリア', 'women_national', 4.0, 80, 80, 80, 79, '#0064AA', '#FFFFFF', 'BOTH'],
     ];
 
-    const TEAMS = RAW_TEAMS.map(t => ({
-      id: t[0],
-      jp: t[1],
-      en: t[2],
-      league: t[3],
-      country: t[4],
-      category: t[5],
-      stars: t[6],
-      ovr: t[7],
-      atk: t[8],
-      mid: t[9],
-      def: t[10],
-      c1: t[11],
-      c2: t[12],
-      editions: t[13]
-    }));
+    // =========================================================================
+    // 2B. COMPLETE FC 26 / FC 27 REMAINING CLUBS (400+ CLUBS ACROSS ALL LEAGUES)
+    // =========================================================================
+    const EXTRA_LEAGUE_GROUPS = [
+      // --- 欧州5大リーグ（1部）残りクラブ ---
+      {
+        league: 'LALIGA EA SPORTS', country: 'スペイン', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ラス・パルマス', 'UD Las Palmas', 75, '#FFDD00', '#005CA9'],
+          ['レガネス', 'CD Leganés', 74, '#005CA9', '#FFFFFF'],
+          ['レアル・バリャドリード', 'Real Valladolid', 73, '#5E2D79', '#FFFFFF']
+        ]
+      },
+      {
+        league: 'Bundesliga', country: 'ドイツ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['1.FCハイデンハイム', '1. FC Heidenheim 1846', 74, '#E30613', '#004A99'],
+          ['ホルシュタイン・キール', 'Holstein Kiel', 73, '#005CA9', '#E30613']
+        ]
+      },
+      {
+        league: 'Serie A Enilive', country: 'イタリア', category: 'club', editions: 'BOTH',
+        teams: [
+          ['USレッチェ', 'US Lecce', 74, '#FFDD00', '#E30613'],
+          ['ACモンツァ', 'AC Monza', 74, '#E30613', '#FFFFFF']
+        ]
+      },
+      {
+        league: "Ligue 1 McDonald's", country: 'フランス', category: 'club', editions: 'BOTH',
+        teams: [
+          ['AJオセール', 'AJ Auxerre', 75, '#FFFFFF', '#005CA9'],
+          ['スタッド・ランス', 'Stade de Reims', 75, '#E30613', '#FFFFFF'],
+          ['モンペリエHSC', 'Montpellier HSC', 74, '#002D72', '#FF6600'],
+          ['ル・アーヴルAC', 'Le Havre AC', 73, '#002D72', '#6CABDD'],
+          ['アンジェSCO', 'Angers SCO', 73, '#000000', '#FFFFFF']
+        ]
+      },
+
+      // --- 欧州5大国の2部〜4部 残りクラブ ---
+      {
+        league: 'EFL League One', country: 'イングランド', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ブリストル・ローヴァーズ', 'Bristol Rovers', 65, '#005CA9', '#FFFFFF'],
+          ['レイトン・オリエント', 'Leyton Orient', 66, '#E30613', '#FFFFFF'],
+          ['スティヴネイジ', 'Stevenage', 65, '#E30613', '#FFFFFF'],
+          ['ノーサンプトン・タウン', 'Northampton Town', 65, '#7A1C24', '#FFFFFF'],
+          ['シュルーズベリー・タウン', 'Shrewsbury Town', 64, '#004A99', '#FFDD00'],
+          ['バートン・アルビオン', 'Burton Albion', 64, '#FFDD00', '#000000'],
+          ['ケンブリッジ・U', 'Cambridge United', 64, '#FFDD00', '#000000'],
+          ['クローリー・タウン', 'Crawley Town', 64, '#E30613', '#FFFFFF']
+        ]
+      },
+      {
+        league: 'EFL League Two', country: 'イングランド', category: 'club', editions: 'BOTH',
+        teams: [
+          ['バローAFC', 'Barrow AFC', 62, '#005CA9', '#FFFFFF'],
+          ['ブロムリーFC', 'Bromley FC', 62, '#FFFFFF', '#000000'],
+          ['カーライル・ユナイテッド', 'Carlisle United', 62, '#005CA9', '#FFFFFF'],
+          ['チェルトナム・タウン', 'Cheltenham Town', 62, '#E30613', '#FFFFFF'],
+          ['モアカムFC', 'Morecambe FC', 61, '#E30613', '#FFFFFF'],
+          ['バーネットFC', 'Barnet FC', 61, '#F5A12D', '#000000'],
+          ['オールダム・アスレティック', 'Oldham Athletic', 61, '#004A99', '#FFFFFF']
+        ]
+      },
+      {
+        league: 'LALIGA HYPERMOTION', country: 'スペイン', category: 'club', editions: 'BOTH',
+        teams: [
+          ['CDミランデス', 'CD Mirandés', 70, '#E30613', '#000000'],
+          ['CDカステリョン', 'CD Castellón', 70, '#000000', '#FFFFFF'],
+          ['CDエルデンセ', 'CD Eldense', 69, '#004A99', '#E30613'],
+          ['ラシン・フェロル', 'Racing de Ferrol', 69, '#008A44', '#FFFFFF'],
+          ['FCカルタヘナ', 'FC Cartagena', 69, '#000000', '#FFFFFF'],
+          ['FCアンドラ', 'FC Andorra', 69, '#004A99', '#FFDD00']
+        ]
+      },
+      {
+        league: '2. Bundesliga', country: 'ドイツ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['プロイセン・ミュンスター', 'SC Preußen Münster', 69, '#008A44', '#FFFFFF'],
+          ['SSVウルム1846', 'SSV Ulm 1846', 69, '#000000', '#FFFFFF'],
+          ['ヤーン・レーゲンスブルク', 'SSV Jahn Regensburg', 68, '#E30613', '#FFFFFF'],
+          ['SVヴェーエン', 'SV Wehen', 69, '#E30613', '#000000']
+        ]
+      },
+      {
+        league: '3. Liga', country: 'ドイツ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['アレマニア・アーヘン', 'Alemannia Aachen', 65, '#FFDD00', '#000000'],
+          ['エルツゲビルゲ・アウエ', 'FC Erzgebirge Aue', 66, '#5E2D79', '#FFFFFF'],
+          ['ドルトムントII', 'Borussia Dortmund II', 66, '#FDE100', '#000000'],
+          ['シュトゥットガルトII', 'VfB Stuttgart II', 65, '#E32219', '#FFFFFF'],
+          ['ハノーファー96 II', 'Hannover 96 II', 64, '#E30613', '#000000'],
+          ['ウンターハヒンク', 'SpVgg Unterhaching', 64, '#E30613', '#004A99'],
+          ['ヴィクトリア・ケルン', 'FC Viktoria Köln', 65, '#E30613', '#000000'],
+          ['SCフェール', 'SC Verl', 65, '#000000', '#FFFFFF']
+        ]
+      },
+      {
+        league: 'Serie BKT', country: 'イタリア', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ASチッタデッラ', 'AS Cittadella', 69, '#8A1538', '#FFFFFF'],
+          ['コゼンツァ', 'Cosenza Calcio', 69, '#004A99', '#E30613'],
+          ['ユーヴェ・スタビア', 'SS Juve Stabia', 70, '#FFDD00', '#004A99'],
+          ['マントヴァ1911', 'Mantova 1911', 69, '#E30613', '#FFFFFF'],
+          ['レッジャーナ', 'AC Reggiana 1919', 69, '#8A1538', '#FFFFFF'],
+          ['FCズュートティロール', 'FC Südtirol', 69, '#FFFFFF', '#E30613'],
+          ['カラーレーゼ', 'Carrarese Calcio', 68, '#FFDD00', '#004A99']
+        ]
+      },
+      {
+        league: 'Ligue 2 BKT', country: 'フランス', category: 'club', editions: 'BOTH',
+        teams: [
+          ['FCアヌシー', 'FC Annecy', 69, '#E30613', '#FFFFFF'],
+          ['USLダンケルク', 'USL Dunkerque', 69, '#005CA9', '#FFFFFF'],
+          ['ポーFC', 'Pau FC', 69, '#FFDD00', '#004A99'],
+          ['ロデーズAF', 'Rodez AF', 69, '#E30613', '#FFDD00'],
+          ['FCマルティーグ', 'FC Martigues', 67, '#FFDD00', '#E30613']
+        ]
+      },
+
+      // --- オランダ (Eredivisie) 残り13クラブ ---
+      {
+        league: 'Eredivisie', country: 'オランダ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['FCユトレヒト', 'FC Utrecht', 75, '#E30613', '#FFFFFF'],
+          ['NECナイメヘン', 'NEC Nijmegen', 73, '#E30613', '#008A44'],
+          ['ゴー・アヘッド・イーグルス', 'Go Ahead Eagles', 73, '#E30613', '#FFDD00'],
+          ['SCヘーレンフェーン', 'sc Heerenveen', 72, '#005CA9', '#FFFFFF'],
+          ['スパルタ・ロッテルダム', 'Sparta Rotterdam', 72, '#E30613', '#FFFFFF'],
+          ['フォルトゥナ・シッタート', 'Fortuna Sittard', 71, '#FFDD00', '#008A44'],
+          ['ヘラクレス・アルメロ', 'Heracles Almelo', 71, '#000000', '#FFFFFF'],
+          ['PECズヴォレ', 'PEC Zwolle', 71, '#005CA9', '#FFFFFF'],
+          ['FCフローニンゲン', 'FC Groningen', 71, '#008A44', '#FFFFFF'],
+          ['NACブレダ', 'NAC Breda', 70, '#FFDD00', '#000000'],
+          ['ヴィレムII', 'Willem II', 70, '#E30613', '#004A99'],
+          ['RKCヴァールヴァイク', 'RKC Waalwijk', 69, '#FFDD00', '#004A99'],
+          ['アルメレ・シティFC', 'Almere City FC', 69, '#E30613', '#000000']
+        ]
+      },
+
+      // --- ポルトガル (Liga Portugal) 残り14クラブ ---
+      {
+        league: 'Liga Portugal', country: 'ポルトガル', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ヴィトーリアSC', 'Vitória SC', 75, '#FFFFFF', '#000000'],
+          ['FCファマリカン', 'FC Famalicão', 73, '#004A99', '#FFFFFF'],
+          ['モレイレンセFC', 'Moreirense FC', 72, '#008A44', '#FFFFFF'],
+          ['カーザ・ピアAC', 'Casa Pia AC', 72, '#000000', '#FFFFFF'],
+          ['リオ・アヴェFC', 'Rio Ave FC', 72, '#008A44', '#FFFFFF'],
+          ['ジル・ヴィセンテFC', 'Gil Vicente FC', 72, '#E30613', '#004A99'],
+          ['サンタ・クララ', 'Santa Clara', 72, '#E30613', '#FFFFFF'],
+          ['GDエストリル・プライア', 'GD Estoril Praia', 71, '#FFDD00', '#004A99'],
+          ['FCアロウカ', 'FC Arouca', 71, '#FFDD00', '#004A99'],
+          ['ボアヴィスタFC', 'Boavista FC', 70, '#000000', '#FFFFFF'],
+          ['エストレラ・ダ・アマドーラ', 'Estrela da Amadora', 70, '#E30613', '#008A44'],
+          ['SCファレンセ', 'SC Farense', 70, '#000000', '#FFFFFF'],
+          ['CDナシオナル', 'CD Nacional', 70, '#000000', '#FFFFFF'],
+          ['AVSフトゥボルSAD', 'AVS Futebol SAD', 69, '#E30613', '#FFFFFF']
+        ]
+      },
+
+      // --- トルコ (Süper Lig) 残り15クラブ ---
+      {
+        league: 'Süper Lig', country: 'トルコ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['イスタンブール・バシャクシェヒル', 'İstanbul Başakşehir', 75, '#FF6600', '#002D72'],
+          ['サムスンスポル', 'Samsunspor', 73, '#E30613', '#FFFFFF'],
+          ['ギョズテペSK', 'Göztepe SK', 73, '#FFDD00', '#E30613'],
+          ['エユプスポル', 'Eyüpspor', 73, '#5E2D79', '#FFDD00'],
+          ['カスムパシャSK', 'Kasımpaşa SK', 72, '#004A99', '#FFFFFF'],
+          ['チャイクル・リゼスポル', 'Çaykur Rizespor', 72, '#008A44', '#004A99'],
+          ['アンタルヤスポル', 'Antalyaspor', 72, '#E30613', '#FFFFFF'],
+          ['アランヤスポル', 'Alanyaspor', 72, '#FF6600', '#008A44'],
+          ['コンヤスポル', 'Konyaspor', 71, '#008A44', '#FFFFFF'],
+          ['スィヴァススポル', 'Sivasspor', 71, '#E30613', '#FFFFFF'],
+          ['ガズィアンテプFK', 'Gaziantep FK', 71, '#E30613', '#000000'],
+          ['カイセリスポル', 'Kayserispor', 71, '#FFDD00', '#E30613'],
+          ['ハタイスポル', 'Hatayspor', 70, '#8A1538', '#FFFFFF'],
+          ['ボドルムFK', 'Bodrum FK', 69, '#008A44', '#FFFFFF'],
+          ['アダナ・デミルスポル', 'Adana Demirspor', 69, '#004A99', '#6CABDD']
+        ]
+      },
+
+      // --- ベルギー (1A Pro League) 残り12クラブ ---
+      {
+        league: '1A Pro League', country: 'ベルギー', category: 'club', editions: 'BOTH',
+        teams: [
+          ['KAAヘント', 'KAA Gent', 75, '#005CA9', '#FFFFFF'],
+          ['ロイヤル・アントワープFC', 'Royal Antwerp FC', 74, '#E30613', '#FFFFFF'],
+          ['スタンダール・リエージュ', 'Standard Liège', 73, '#E30613', '#FFFFFF'],
+          ['KVメヘレン', 'KV Mechelen', 73, '#FFDD00', '#E30613'],
+          ['セルクル・ブルッヘ', 'Cercle Brugge', 73, '#008A44', '#000000'],
+          ['シャルルロワSC', 'Royal Charleroi SC', 72, '#000000', '#FFFFFF'],
+          ['KVCウェステルロー', 'KVC Westerlo', 72, '#FFDD00', '#004A99'],
+          ['OHルーヴェン', 'OH Leuven', 71, '#FFFFFF', '#000000'],
+          ['シント＝トロイデンVV', 'Sint-Truidense VV', 71, '#FFDD00', '#004A99'],
+          ['FCVデンデルEH', 'FCV Dender EH', 69, '#004A99', '#000000'],
+          ['KVコルトレイク', 'KV Kortrijk', 69, '#E30613', '#FFFFFF'],
+          ['ベールスホットVA', 'Beerschot VA', 68, '#5E2D79', '#FFFFFF']
+        ]
+      },
+
+      // --- スコットランド (Scottish Premiership) 残り10クラブ ---
+      {
+        league: 'Scottish Premiership', country: 'スコットランド', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ハーツ', 'Heart of Midlothian', 72, '#7A1C24', '#FFFFFF'],
+          ['アバディーンFC', 'Aberdeen FC', 71, '#E30613', '#FFFFFF'],
+          ['ハイバーニアンFC', 'Hibernian FC', 71, '#008A44', '#FFFFFF'],
+          ['ダンディー・ユナイテッド', 'Dundee United', 69, '#FF6600', '#000000'],
+          ['キルマーノックFC', 'Kilmarnock FC', 69, '#004A99', '#FFFFFF'],
+          ['マザーウェルFC', 'Motherwell FC', 69, '#F5A12D', '#7A1C24'],
+          ['セント・ミレンFC', 'St Mirren FC', 69, '#000000', '#FFFFFF'],
+          ['ダンディーFC', 'Dundee FC', 68, '#002D72', '#FFFFFF'],
+          ['ロス・カウンティFC', 'Ross County FC', 67, '#002D72', '#E30613'],
+          ['セント・ジョンストンFC', 'St Johnstone FC', 67, '#004A99', '#FFFFFF']
+        ]
+      },
+
+      // --- オーストリア (Ö. Bundesliga) 残り10クラブ ---
+      {
+        league: 'Ö. Bundesliga', country: 'オーストリア', category: 'club', editions: 'BOTH',
+        teams: [
+          ['LASKリンツ', 'LASK', 73, '#000000', '#FFFFFF'],
+          ['SKラピード・ウィーン', 'SK Rapid Wien', 73, '#008A44', '#FFFFFF'],
+          ['FKアウストリア・ウィーン', 'FK Austria Wien', 72, '#5E2D79', '#FFFFFF'],
+          ['ヴォルフスベルガーAC', 'Wolfsberger AC', 70, '#000000', '#FFFFFF'],
+          ['TSVハルトベルク', 'TSV Hartberg', 69, '#005CA9', '#FFFFFF'],
+          ['アウストリア・クラーゲンフルト', 'SK Austria Klagenfurt', 69, '#5E2D79', '#FFFFFF'],
+          ['ブラウ＝ヴァイス・リンツ', 'FC Blau-Weiß Linz', 69, '#004A99', '#FFFFFF'],
+          ['SCRアルタッハ', 'SCR Altach', 68, '#000000', '#FFDD00'],
+          ['WSGティロル', 'WSG Tirol', 68, '#008A44', '#FFFFFF'],
+          ['グラーツァーAK', 'Grazer AK 1902', 67, '#E30613', '#FFFFFF']
+        ]
+      },
+
+      // --- スイス (Super League) 残り10クラブ ---
+      {
+        league: 'Super League', country: 'スイス', category: 'club', editions: 'BOTH',
+        teams: [
+          ['セルヴェットFC', 'Servette FC', 73, '#8A1538', '#FFFFFF'],
+          ['FCルガーノ', 'FC Lugano', 73, '#000000', '#FFFFFF'],
+          ['FCチューリッヒ', 'FC Zürich', 72, '#FFFFFF', '#005CA9'],
+          ['FCザンクト・ガレン', 'FC St. Gallen', 72, '#008A44', '#FFFFFF'],
+          ['FCルツェルン', 'FC Luzern', 71, '#005CA9', '#FFFFFF'],
+          ['FCローザンヌ・スポルト', 'FC Lausanne-Sport', 71, '#004A99', '#FFFFFF'],
+          ['グラスホッパー・チューリッヒ', 'Grasshopper Club Zürich', 70, '#005CA9', '#FFFFFF'],
+          ['FCシオン', 'FC Sion', 70, '#E30613', '#FFFFFF'],
+          ['FCヴィンタートゥール', 'FC Winterthur', 68, '#E30613', '#FFFFFF'],
+          ['イヴェルドン・スポルトFC', 'Yverdon-Sport FC', 68, '#008A44', '#FFFFFF']
+        ]
+      },
+
+      // --- デンマーク (3F Superliga) 残り11クラブ ---
+      {
+        league: '3F Superliga', country: 'デンマーク', category: 'club', editions: 'BOTH',
+        teams: [
+          ['FCミッティラン', 'FC Midtjylland', 74, '#000000', '#E30613'],
+          ['ブレンビーIF', 'Brøndby IF', 73, '#FFDD00', '#004A99'],
+          ['AGFオーフス', 'AGF Aarhus', 72, '#FFFFFF', '#002D72'],
+          ['FCノアシェラン', 'FC Nordsjælland', 72, '#E30613', '#FFDD00'],
+          ['シルケボーIF', 'Silkeborg IF', 70, '#E30613', '#FFFFFF'],
+          ['ラナースFC', 'Randers FC', 70, '#6CABDD', '#000000'],
+          ['ヴィボーFF', 'Viborg FF', 70, '#008A44', '#FFFFFF'],
+          ['オールボーBK', 'AaB Aalborg', 69, '#E30613', '#FFFFFF'],
+          ['スナユスケ', 'Sønderjyske', 68, '#6CABDD', '#FFFFFF'],
+          ['リンビーBK', 'Lyngby BK', 68, '#004A99', '#FFFFFF'],
+          ['ヴェイレBK', 'Vejle Boldklub', 68, '#E30613', '#FFFFFF']
+        ]
+      },
+
+      // --- ノルウェー (Eliteserien) 残り15クラブ ---
+      {
+        league: 'Eliteserien', country: 'ノルウェー', category: 'club', editions: 'BOTH',
+        teams: [
+          ['モルデFK', 'Molde FK', 73, '#004A99', '#FFFFFF'],
+          ['SKブラン', 'SK Brann', 72, '#E30613', '#FFFFFF'],
+          ['バイキングFK', 'Viking FK', 71, '#002D72', '#FFFFFF'],
+          ['ローゼンボリBK', 'Rosenborg BK', 71, '#FFFFFF', '#000000'],
+          ['フレドリクスタFK', 'Fredrikstad FK', 69, '#FFFFFF', '#E30613'],
+          ['KFUMオスロ', 'KFUM Oslo', 68, '#E30613', '#FFFFFF'],
+          ['ストレームスゴトセト', 'Strømsgodset IF', 69, '#002D72', '#FFFFFF'],
+          ['サルプスボルグ08', 'Sarpsborg 08', 69, '#005CA9', '#FFFFFF'],
+          ['クリスチャンスンBK', 'Kristiansund BK', 68, '#002D72', '#FFFFFF'],
+          ['トロムソIL', 'Tromsø IL', 69, '#E30613', '#FFFFFF'],
+          ['ハムカム', 'HamKam', 68, '#008A44', '#FFFFFF'],
+          ['サンデフィヨルド', 'Sandefjord Fotball', 68, '#005CA9', '#E30613'],
+          ['FKハウゲスン', 'FK Haugesund', 68, '#FFFFFF', '#004A99'],
+          ['リールストロムSK', 'Lillestrøm SK', 69, '#FFDD00', '#000000'],
+          ['オッドBK', 'Odds BK', 68, '#FFFFFF', '#000000']
+        ]
+      },
+
+      // --- スウェーデン (Allsvenskan) 残り13クラブ ---
+      {
+        league: 'Allsvenskan', country: 'スウェーデン', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ハンマルビーIF', 'Hammarby IF', 70, '#008A44', '#FFFFFF'],
+          ['BKヘッケン', 'BK Häcken', 70, '#FFDD00', '#000000'],
+          ['IFエルフスボリ', 'IF Elfsborg', 70, '#FFDD00', '#000000'],
+          ['ミェルビーAIF', 'Mjällby AIF', 69, '#FFDD00', '#000000'],
+          ['GAIS', 'GAIS', 68, '#008A44', '#000000'],
+          ['IKシリウス', 'IK Sirius', 68, '#004A99', '#000000'],
+          ['ブロマポイカルナ', 'IF Brommapojkarna', 68, '#E30613', '#000000'],
+          ['IFKノルシェーピン', 'IFK Norrköping', 68, '#FFFFFF', '#004A99'],
+          ['ハルムスタッズBK', 'Halmstads BK', 67, '#004A99', '#000000'],
+          ['IFKヨーテボリ', 'IFK Göteborg', 68, '#005CA9', '#FFFFFF'],
+          ['IFKヴェルナモ', 'IFK Värnamo', 67, '#004A99', '#FFFFFF'],
+          ['カルマルFF', 'Kalmar FF', 67, '#E30613', '#FFFFFF'],
+          ['ヴェステロースSK', 'Västerås SK', 67, '#008A44', '#FFFFFF']
+        ]
+      },
+
+      // --- ポーランド (PKO BP Ekstraklasa) 残り16クラブ ---
+      {
+        league: 'PKO BP Ekstraklasa', country: 'ポーランド', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ヤギエロニア・ビャウィストク', 'Jagiellonia Białystok', 71, '#FFDD00', '#E30613'],
+          ['ラクフ・チェンストホヴァ', 'Raków Częstochowa', 71, '#E30613', '#004A99'],
+          ['ポゴニ・シュチェチン', 'Pogoń Szczecin', 70, '#8A1538', '#002D72'],
+          ['グールニク・ザブジェ', 'Górnik Zabrze', 69, '#FFFFFF', '#E30613'],
+          ['クラコヴィア', 'Cracovia', 69, '#E30613', '#FFFFFF'],
+          ['ヴィジェフ・ウッチ', 'Widzew Łódź', 69, '#E30613', '#FFFFFF'],
+          ['ピアスト・グリヴィツェ', 'Piast Gliwice', 69, '#004A99', '#E30613'],
+          ['モトル・ルブリン', 'Motor Lublin', 67, '#FFDD00', '#004A99'],
+          ['GKSカトヴィツェ', 'GKS Katowice', 67, '#FFDD00', '#000000'],
+          ['ザグウェンビェ・ルビン', 'Zagłębie Lubin', 68, '#FF6600', '#FFFFFF'],
+          ['ラドミアク・ラドム', 'Radomiak Radom', 68, '#008A44', '#FFFFFF'],
+          ['プシュチャ・ニェポウォミツェ', 'Puszcza Niepołomice', 66, '#FFDD00', '#008A44'],
+          ['スタル・ミェレツ', 'Stal Mielec', 67, '#005CA9', '#FFFFFF'],
+          ['コロナ・キェルツェ', 'Korona Kielce', 67, '#FFDD00', '#E30613'],
+          ['レヒア・グダニスク', 'Lechia Gdańsk', 67, '#008A44', '#FFFFFF'],
+          ['シロンスク・ヴロツワフ', 'Śląsk Wrocław', 68, '#008A44', '#FFFFFF']
+        ]
+      },
+
+      // --- ルーマニア (SuperLiga) 残り14クラブ ---
+      {
+        league: 'SuperLiga', country: 'ルーマニア', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ウニヴェルシタテア・クラヨーヴァ', 'Universitatea Craiova', 70, '#005CA9', '#FFFFFF'],
+          ['ラピド・ブカレスト', 'FC Rapid 1923', 70, '#8A1538', '#FFFFFF'],
+          ['ディナモ・ブカレスト', 'Dinamo București', 69, '#E30613', '#FFFFFF'],
+          ['ウニヴェルシタテア・クルジュ', 'Universitatea Cluj', 69, '#000000', '#FFFFFF'],
+          ['セプシOSK', 'Sepsi OSK', 69, '#E30613', '#FFFFFF'],
+          ['ペトロルル・プロイェシュティ', 'Petrolul Ploiești', 68, '#FFDD00', '#004A99'],
+          ['ファルル・コンスタンツァ', 'Farul Constanța', 69, '#005CA9', '#FFFFFF'],
+          ['オツェルル・ガラツィ', 'Oțelul Galați', 68, '#E30613', '#004A99'],
+          ['ヘルマンシュタット', 'FC Hermannstadt', 68, '#E30613', '#000000'],
+          ['UTAアラド', 'UTA Arad', 68, '#E30613', '#FFFFFF'],
+          ['ポリテフニカ・ヤシ', 'Politehnica Iași', 67, '#005CA9', '#FFFFFF'],
+          ['ウニレア・スロボジア', 'Unirea Slobozia', 66, '#FFDD00', '#004A99'],
+          ['FCボトシャニ', 'FC Botoșani', 67, '#E30613', '#004A99'],
+          ['グロリア・ブザウ', 'Gloria Buzău', 66, '#E30613', '#004A99']
+        ]
+      },
+
+      // --- アイルランド (SSE Airtricity PD) 残り6クラブ ---
+      {
+        league: 'SSE Airtricity PD', country: 'アイルランド', category: 'club', editions: 'BOTH',
+        teams: [
+          ['シェルボーンFC', 'Shelbourne FC', 62, '#E30613', '#FFFFFF'],
+          ['ゴールウェイ・ユナイテッド', 'Galway United', 61, '#8A1538', '#FFFFFF'],
+          ['スライゴ・ローヴァーズ', 'Sligo Rovers', 61, '#E30613', '#FFFFFF'],
+          ['ウォーターフォードFC', 'Waterford FC', 61, '#005CA9', '#FFFFFF'],
+          ['ドロヘダ・ユナイテッド', 'Drogheda United', 60, '#8A1538', '#6CABDD'],
+          ['ダンドークFC', 'Dundalk FC', 60, '#FFFFFF', '#000000']
+        ]
+      },
+
+      // --- Rest of World (その他の地域) 残りクラブ ---
+      {
+        league: 'Rest of World', country: '欧州・世界', category: 'club', editions: 'BOTH',
+        teams: [
+          ['AEKアテネ', 'AEK Athens', 75, '#FFDD00', '#000000'],
+          ['フェレンツヴァーロシュTC', 'Ferencvárosi TC', 74, '#008A44', '#FFFFFF'],
+          ['カラバフFK', 'Qarabağ FK', 74, '#000000', '#FFFFFF'],
+          ['ディナモ・キエフ', 'Dynamo Kyiv', 74, '#005CA9', '#FFFFFF'],
+          ['ヴィクトリア・プルゼニ', 'Viktoria Plzeň', 74, '#E30613', '#004A99'],
+          ['ハイドゥク・スプリト', 'Hajduk Split', 73, '#FFFFFF', '#004A99'],
+          ['HJKヘルシンキ', 'HJK Helsinki', 69, '#004A99', '#FFFFFF'],
+          ['APOELニコシア', 'APOEL FC', 72, '#FFDD00', '#004A99'],
+          ['アル・アインFC', 'Al Ain FC', 74, '#5E2D79', '#FFFFFF'],
+          ['マメロディ・サンダウンズ', 'Mamelodi Sundowns', 73, '#FFDD00', '#008A44'],
+          ['オーランド・パイレーツ', 'Orlando Pirates', 71, '#000000', '#FFFFFF'],
+          ['カイザー・チーフス', 'Kaizer Chiefs', 70, '#F5A12D', '#000000']
+        ]
+      },
+
+      // --- メキシコ (Liga BBVA MX - FC 27復活枠) 残り9クラブ ---
+      {
+        league: 'Liga BBVA MX', country: 'メキシコ', category: 'club', editions: 'FC27',
+        teams: [
+          ['クラブ・ティフアナ', 'Club Tijuana', 72, '#E30613', '#000000'],
+          ['アトレティコ・サン・ルイス', 'Atlético San Luis', 72, '#E30613', '#FFFFFF'],
+          ['クラブ・ネカクサ', 'Club Necaxa', 71, '#E30613', '#FFFFFF'],
+          ['アトラスFC', 'Atlas FC', 71, '#E30613', '#000000'],
+          ['クラブ・プエブラ', 'Club Puebla', 70, '#FFFFFF', '#004A99'],
+          ['マサトランFC', 'Mazatlán FC', 70, '#5E2D79', '#000000'],
+          ['FCフアレス', 'FC Juárez', 70, '#008A44', '#E30613'],
+          ['サントス・ラグナ', 'Santos Laguna', 70, '#008A44', '#FFFFFF'],
+          ['ケレタロFC', 'Querétaro FC', 69, '#004A99', '#000000']
+        ]
+      },
+
+      // --- MLS (アメリカ/カナダ) 残り20クラブ ---
+      {
+        league: 'MLS', country: 'アメリカ/カナダ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['サンディエゴFC', 'San Diego FC', 73, '#002D72', '#38BDF8'],
+          ['オーランド・シティSC', 'Orlando City SC', 73, '#61259E', '#FDB913'],
+          ['シャーロットFC', 'Charlotte FC', 73, '#0085CA', '#000000'],
+          ['ヒューストン・ダイナモ', 'Houston Dynamo FC', 73, '#FF6600', '#000000'],
+          ['ミネソタ・ユナイテッド', 'Minnesota United FC', 73, '#8CD2F4', '#231F20'],
+          ['レアル・ソルトレイク', 'Real Salt Lake', 73, '#B30838', '#013A81'],
+          ['コロラド・ラピッズ', 'Colorado Rapids', 72, '#862633', '#8BB8E8'],
+          ['ポートランド・ティンバーズ', 'Portland Timbers', 73, '#00482B', '#D69A00'],
+          ['オースティンFC', 'Austin FC', 72, '#00B140', '#000000'],
+          ['FCダラス', 'FC Dallas', 72, '#E81F3E', '#2A4076'],
+          ['ナッシュビルSC', 'Nashville SC', 72, '#ECE83A', '#1F1646'],
+          ['D.C.ユナイテッド', 'D.C. United', 71, '#000000', '#EF3E42'],
+          ['CFモントリオール', 'CF Montréal', 71, '#0033A1', '#000000'],
+          ['フィラデルフィア・ユニオン', 'Philadelphia Union', 73, '#071B2C', '#B19B69'],
+          ['トロントFC', 'Toronto FC', 72, '#B81137', '#455560'],
+          ['セントルイス・シティSC', 'St. Louis CITY SC', 72, '#DD004A', '#001544'],
+          ['ニューイングランド・レボリューション', 'New England Revolution', 71, '#0A2240', '#CE0E2D'],
+          ['スポルティング・カンザスシティ', 'Sporting Kansas City', 71, '#93B1D7', '#002A5C'],
+          ['シカゴ・ファイアーFC', 'Chicago Fire FC', 71, '#7CCDEF', '#FF0000'],
+          ['サンノゼ・アースクエイクス', 'San Jose Earthquakes', 70, '#0067B1', '#000000']
+        ]
+      },
+
+      // --- サウジアラビア (Roshn Saudi League) 残り13クラブ ---
+      {
+        league: 'Roshn Saudi League', country: 'サウジアラビア', category: 'club', editions: 'BOTH',
+        teams: [
+          ['アル・シャバブ', 'Al Shabab', 75, '#FFFFFF', '#000000'],
+          ['アル・イティファク', 'Al Ettifaq', 74, '#008A44', '#E30613'],
+          ['アル・タアーウン', 'Al Taawoun', 73, '#FFDD00', '#004A99'],
+          ['アル・ファテフ', 'Al Fateh', 72, '#004A99', '#008A44'],
+          ['ダマクFC', 'Damac FC', 71, '#E30613', '#FFDD00'],
+          ['アル・ファイハ', 'Al Fayha', 71, '#FF6600', '#004A99'],
+          ['アル・リヤド', 'Al Riyadh', 70, '#E30613', '#000000'],
+          ['アル・ハリージュ', 'Al Khaleej', 70, '#FFDD00', '#008A44'],
+          ['アル・ラーイド', 'Al Raed', 70, '#E30613', '#000000'],
+          ['アル・ワフダ', 'Al Wehda', 70, '#E30613', '#FFFFFF'],
+          ['アル・オフドゥード', 'Al Okhdood', 69, '#005CA9', '#FFFFFF'],
+          ['アル・オルーバ', 'Al Orobah', 69, '#FFDD00', '#008A44'],
+          ['アル・ホルード', 'Al Kholood', 69, '#E30613', '#008A44']
+        ]
+      },
+
+      // --- アルゼンチン (LPF Argentina) 残り23クラブ ---
+      {
+        league: 'LPF Argentina', country: 'アルゼンチン', category: 'club', editions: 'BOTH',
+        teams: [
+          ['サン・ロレンソ', 'San Lorenzo', 74, '#002D72', '#E30613'],
+          ['インデペンディエンテ', 'Independiente', 74, '#E30613', '#FFFFFF'],
+          ['ロサリオ・セントラル', 'Rosario Central', 74, '#003399', '#FFDD00'],
+          ['ニューウェルズ・オールドボーイズ', "Newell's Old Boys", 73, '#E30613', '#000000'],
+          ['タジェレス', 'Talleres de Córdoba', 75, '#002D72', '#FFFFFF'],
+          ['ウラカン', 'Huracán', 74, '#FFFFFF', '#E30613'],
+          ['ラヌース', 'Lanús', 74, '#8A1538', '#FFFFFF'],
+          ['アルヘンティノス・ジュニアーズ', 'Argentinos Juniors', 73, '#E30613', '#FFFFFF'],
+          ['デフェンサ・イ・フスティシア', 'Defensa y Justicia', 73, '#FFDD00', '#008A44'],
+          ['ゴドイ・クルス', 'Godoy Cruz', 73, '#004A99', '#FFFFFF'],
+          ['ベルグラーノ', 'Belgrano', 72, '#6CABDD', '#000000'],
+          ['インスティトゥート', 'Instituto', 72, '#E30613', '#FFFFFF'],
+          ['プラテンセ', 'Platense', 72, '#624A3E', '#FFFFFF'],
+          ['ウニオン・デ・サンタフェ', 'Unión de Santa Fe', 72, '#E30613', '#FFFFFF'],
+          ['ヒムナシアLP', 'Gimnasia y Esgrima LP', 72, '#FFFFFF', '#002D72'],
+          ['バンフィエルド', 'Banfield', 71, '#008A44', '#FFFFFF'],
+          ['ティグレ', 'Tigre', 71, '#004A99', '#E30613'],
+          ['アトレティコ・トゥクマン', 'Atlético Tucumán', 71, '#6CABDD', '#FFFFFF'],
+          ['バラカス・セントラル', 'Barracas Central', 70, '#E30613', '#FFFFFF'],
+          ['セントラル・コルドバ', 'Central Córdoba', 70, '#000000', '#FFFFFF'],
+          ['インデペンディエンテ・リバダビア', 'Independiente Rivadavia', 70, '#002D72', '#FFFFFF'],
+          ['デポルティーボ・リエストラ', 'Deportivo Riestra', 69, '#000000', '#FFFFFF'],
+          ['サルミエント', 'Sarmiento', 69, '#008A44', '#FFFFFF']
+        ]
+      },
+
+      // --- CONMEBOL Libertadores / Sudamericana (南米各国クラブ) ---
+      {
+        league: 'CONMEBOL Libertadores', country: 'ウルグアイ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['ペニャロール', 'CA Peñarol', 74, '#FFDD00', '#000000'],
+          ['ナシオナル・モンテビデオ', 'Nacional', 74, '#FFFFFF', '#004A99'],
+          ['リヴァプール・モンテビデオ', 'Liverpool FC (URU)', 70, '#004A99', '#000000'],
+          ['デフェンソール・スポルティング', 'Defensor Sporting', 70, '#5E2D79', '#FFFFFF'],
+          ['ダヌービオFC', 'Danubio FC', 69, '#000000', '#FFFFFF'],
+          ['ラシン・モンテビデオ', 'Racing de Montevideo', 69, '#008A44', '#FFFFFF'],
+          ['ボストン・リーベル', 'Boston River', 69, '#E30613', '#008A44'],
+          ['セロ・ラルゴ', 'Cerro Largo', 68, '#004A99', '#FFFFFF']
+        ]
+      },
+      {
+        league: 'CONMEBOL Libertadores', country: 'コロンビア', category: 'club', editions: 'BOTH',
+        teams: [
+          ['アトレティコ・ナシオナル', 'Atlético Nacional', 74, '#008A44', '#FFFFFF'],
+          ['ミジョナリオスFC', 'Millonarios FC', 73, '#004A99', '#FFFFFF'],
+          ['ジュニオールFC', 'Junior FC', 73, '#E30613', '#FFFFFF'],
+          ['インデペンディエンテ・メデジン', 'Independiente Medellín', 72, '#E30613', '#004A99'],
+          ['アメリカ・デ・カリ', 'América de Cali', 72, '#E30613', '#FFFFFF'],
+          ['デポルテス・トリマ', 'Deportes Tolima', 72, '#8A1538', '#FFDD00'],
+          ['インデペンディエンテ・サンタフェ', 'Independiente Santa Fe', 71, '#E30613', '#FFFFFF'],
+          ['オンセ・カルダス', 'Once Caldas', 70, '#FFFFFF', '#008A44']
+        ]
+      },
+      {
+        league: 'CONMEBOL Libertadores', country: 'チリ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['コロコロ', 'Colo-Colo', 74, '#FFFFFF', '#000000'],
+          ['ウニベルシダ・デ・チレ', 'Universidad de Chile', 73, '#004A99', '#E30613'],
+          ['ウニベルシダ・カトリカ', 'Universidad Católica', 72, '#FFFFFF', '#005CA9'],
+          ['パレスティーノ', 'CD Palestino', 71, '#008A44', '#E30613'],
+          ['ウアチパト', 'Huachipato', 70, '#004A99', '#000000'],
+          ['コブレサル', 'Cobresal', 69, '#FF6600', '#FFFFFF'],
+          ['コキンボ・ウニド', 'Coquimbo Unido', 69, '#FFDD00', '#000000'],
+          ['エベルトン・デ・ビニャ・デル・マル', 'Everton de Viña del Mar', 69, '#004A99', '#FFDD00']
+        ]
+      },
+      {
+        league: 'CONMEBOL Libertadores', country: 'エクアドル', category: 'club', editions: 'BOTH',
+        teams: [
+          ['インデペンディエンテ・デル・バジェ', 'Independiente del Valle', 74, '#004A99', '#000000'],
+          ['LDUキト', 'LDU Quito', 74, '#FFFFFF', '#002D72'],
+          ['バルセロナSC', 'Barcelona SC', 73, '#FFDD00', '#000000'],
+          ['CSエメレク', 'CS Emelec', 71, '#005CA9', '#FFFFFF'],
+          ['ウニベルシダ・カトリカ(ECU)', 'U. Católica (ECU)', 71, '#6CABDD', '#004A99'],
+          ['SDアウカス', 'SD Aucas', 70, '#FFDD00', '#E30613'],
+          ['エル・ナシオナル', 'CD El Nacional', 69, '#E30613', '#004A99'],
+          ['デルフィンSC', 'Delfín SC', 68, '#FFDD00', '#004A99']
+        ]
+      },
+      {
+        league: 'CONMEBOL Libertadores', country: 'パラグアイ/ペルー/他', category: 'club', editions: 'BOTH',
+        teams: [
+          ['オリンピア・アスンシオン', 'Club Olimpia', 73, '#FFFFFF', '#000000'],
+          ['セロ・ポルテーニョ', 'Cerro Porteño', 73, '#E30613', '#004A99'],
+          ['クラブ・リベルタ', 'Club Libertad', 73, '#000000', '#FFFFFF'],
+          ['クラブ・グアラニー', 'Club Guaraní', 70, '#FFDD00', '#000000'],
+          ['スポルティボ・ルケーニョ', 'Sportivo Luqueño', 69, '#004A99', '#FFDD00'],
+          ['ウニベルシタリオ', 'Universitario', 72, '#F5F5DC', '#8A1538'],
+          ['アリアンサ・リマ', 'Alianza Lima', 72, '#002D72', '#FFFFFF'],
+          ['スポルティング・クリスタル', 'Sporting Cristal', 71, '#6CABDD', '#FFFFFF'],
+          ['FBCメルガル', 'FBC Melgar', 70, '#E30613', '#000000'],
+          ['クラブ・ボリバル', 'Club Bolívar', 72, '#6CABDD', '#FFFFFF'],
+          ['ザ・ストロンゲスト', 'The Strongest', 71, '#FFDD00', '#000000'],
+          ['オールウェイズ・レディ', 'Always Ready', 69, '#FFFFFF', '#E30613'],
+          ['カラカスFC', 'Caracas FC', 69, '#E30613', '#000000'],
+          ['デポルティーボ・タチラ', 'Deportivo Táchira', 69, '#FFDD00', '#000000'],
+          ['カラボボFC', 'Carabobo FC', 68, '#8A1538', '#FFFFFF']
+        ]
+      },
+
+      // --- 中国 (CSL) 残り14クラブ ---
+      {
+        league: 'CSL', country: '中国', category: 'club', editions: 'BOTH',
+        teams: [
+          ['上海申花', 'Shanghai Shenhua', 70, '#004A99', '#E30613'],
+          ['成都蓉城', 'Chengdu Rongcheng', 69, '#E30613', '#FFFFFF'],
+          ['北京国安', 'Beijing Guoan', 69, '#008A44', '#FFDD00'],
+          ['天津津門虎', 'Tianjin Jinmen Tiger', 67, '#004A99', '#FFFFFF'],
+          ['浙江FC', 'Zhejiang FC', 68, '#008A44', '#FFFFFF'],
+          ['河南FC', 'Henan FC', 67, '#E30613', '#008A44'],
+          ['長春亜泰', 'Changchun Yatai', 67, '#E30613', '#000000'],
+          ['青島西海岸', 'Qingdao West Coast', 66, '#008A44', '#FFFFFF'],
+          ['武漢三鎮', 'Wuhan Three Towns', 67, '#004A99', '#FFFFFF'],
+          ['青島海牛', 'Qingdao Hainiu', 66, '#FF6600', '#000000'],
+          ['深圳新鵬城', 'Shenzhen Peng City', 66, '#6CABDD', '#002D72'],
+          ['梅州客家', 'Meizhou Hakka', 65, '#E30613', '#FFFFFF'],
+          ['滄州雄獅', 'Cangzhou Mighty Lions', 65, '#004A99', '#FFFFFF'],
+          ['南通支雲', 'Nantong Zhiyun', 65, '#004A99', '#FFFFFF']
+        ]
+      },
+
+      // --- 韓国 (K League 1) 残り6クラブ ---
+      {
+        league: 'K League 1', country: '韓国', category: 'club', editions: 'BOTH',
+        teams: [
+          ['江原FC', 'Gangwon FC', 69, '#FF6600', '#008A44'],
+          ['金泉尚武FC', 'Gimcheon Sangmu', 69, '#E30613', '#002D72'],
+          ['済州ユナイテッド', 'Jeju United', 68, '#FF6600', '#FFFFFF'],
+          ['光州FC', 'Gwangju FC', 68, '#FFDD00', '#E30613'],
+          ['大田ハナシチズン', 'Daejeon Hana Citizen', 68, '#8A1538', '#008A44'],
+          ['仁川ユナイテッド', 'Incheon United', 68, '#004A99', '#000000']
+        ]
+      },
+
+      // --- オーストラリア/NZ (A-League) 残り8クラブ ---
+      {
+        league: 'A-League', country: 'オーストラリア/NZ', category: 'club', editions: 'BOTH',
+        teams: [
+          ['オークランドFC', 'Auckland FC', 68, '#004A99', '#000000'],
+          ['メルボルン・シティFC', 'Melbourne City FC', 68, '#6CABDD', '#FFFFFF'],
+          ['ウェリントン・フェニックス', 'Wellington Phoenix', 67, '#FFDD00', '#000000'],
+          ['マッカーサーFC', 'Macarthur FC', 67, '#000000', '#F5A12D'],
+          ['アデレード・ユナイテッド', 'Adelaide United', 67, '#E30613', '#002D72'],
+          ['ニューカッスル・ジェッツ', 'Newcastle Jets', 65, '#004A99', '#E30613'],
+          ['ウェスタン・ユナイテッド', 'Western United', 66, '#008A44', '#000000'],
+          ['パース・グローリー', 'Perth Glory', 65, '#5E2D79', '#FF6600']
+        ]
+      },
+
+      // --- インド (ISL) 残り9クラブ ---
+      {
+        league: 'ISL', country: 'インド', category: 'club', editions: 'BOTH',
+        teams: [
+          ['FCゴア', 'FC Goa', 63, '#FF6600', '#004A99'],
+          ['オディシャFC', 'Odisha FC', 63, '#5E2D79', '#000000'],
+          ['ジャムシェードプルFC', 'Jamshedpur FC', 62, '#E30613', '#004A99'],
+          ['ノースイースト・ユナイテッド', 'NorthEast United FC', 62, '#FFFFFF', '#E30613'],
+          ['チェンナイインFC', 'Chennaiyin FC', 62, '#004A99', '#FFDD00'],
+          ['イースト・ベンガルFC', 'East Bengal FC', 62, '#E30613', '#FFDD00'],
+          ['パンジャーブFC', 'Punjab FC', 61, '#FF6600', '#000000'],
+          ['ハイデラバードFC', 'Hyderabad FC', 60, '#FFDD00', '#000000'],
+          ['モハメダンSC', 'Mohammedan SC', 60, '#000000', '#FFFFFF']
+        ]
+      },
+
+      // --- 女子クラブリーグ（全リーグ補完） ---
+      {
+        league: 'Barclays WSL', country: 'イングランド', category: 'women_club', editions: 'BOTH',
+        teams: [
+          ['マンチェスター・U ウィメン', 'Manchester United W', 81, '#DA291C', '#FBE122'],
+          ['リヴァプールFC ウィメン', 'Liverpool Women', 78, '#C8102E', '#FFFFFF'],
+          ['トッテナム・ホットスパーW', 'Tottenham Hotspur W', 78, '#132257', '#FFFFFF'],
+          ['ブライトンW', 'Brighton Women', 77, '#0057B8', '#FFFFFF'],
+          ['アストン・ヴィラW', 'Aston Villa Women', 77, '#670E36', '#95BFE5'],
+          ['ウェストハムW', 'West Ham Women', 76, '#7A263A', '#1BB1E7'],
+          ['エヴァートンW', 'Everton Women', 76, '#003399', '#FFFFFF'],
+          ['レスター・シティW', 'Leicester City W', 75, '#003090', '#FDBE11'],
+          ['クリスタル・パレスW', 'Crystal Palace W', 74, '#1B458F', '#C4122E']
+        ]
+      },
+      {
+        league: 'Liga F', country: 'スペイン', category: 'women_club', editions: 'BOTH',
+        teams: [
+          ['アトレティコ・マドリードF', 'Atlético de Madrid F', 81, '#CB3524', '#FFFFFF'],
+          ['レバンテUD F', 'Levante UD Femenino', 79, '#005CA9', '#B5192B'],
+          ['アスレティック・クラブF', 'Athletic Club F', 78, '#EE2523', '#FFFFFF'],
+          ['レアル・ソシエダF', 'Real Sociedad F', 78, '#0067B1', '#FFFFFF'],
+          ['マドリードCFF', 'Madrid CFF', 78, '#FFFFFF', '#E30613'],
+          ['セビージャFC F', 'Sevilla FC Femenino', 77, '#F43333', '#FFFFFF'],
+          ['コスタ・アデヘ・テネリフェ', 'UD Tenerife', 77, '#005CA9', '#FFFFFF'],
+          ['グラナダCF F', 'Granada CF Femenino', 75, '#E30613', '#FFFFFF'],
+          ['SDエイバルF', 'SD Eibar Femenino', 75, '#8E1B3E', '#004A99'],
+          ['バレンシアCF F', 'Valencia CF Femenino', 75, '#FFFFFF', '#FF6600'],
+          ['レアル・ベティスF', 'Real Betis Féminas', 75, '#0BB363', '#FFFFFF'],
+          ['デポルティーボ・アバンカ', 'Deportivo Abanca', 74, '#005CA9', '#FFFFFF'],
+          ['エスパニョールF', 'RCD Espanyol F', 74, '#007FC8', '#FFFFFF'],
+          ['レバンテ・バダロナ', 'FC Levante Badalona', 75, '#004A99', '#FFFFFF']
+        ]
+      },
+      {
+        league: 'Arkema PL', country: 'フランス', category: 'women_club', editions: 'BOTH',
+        teams: [
+          ['パリFC フェミナン', 'Paris FC Women', 81, '#1B365D', '#FFFFFF'],
+          ['FCフルーリー91', 'FC Fleury 91', 77, '#E30613', '#000000'],
+          ['モンペリエHSC W', 'Montpellier HSC W', 77, '#002D72', '#FF6600'],
+          ['スタッド・ランスW', 'Stade de Reims W', 76, '#E30613', '#FFFFFF'],
+          ['ディジョンFCO W', 'Dijon FCO Women', 75, '#E30613', '#000000'],
+          ['ル・アーヴルAC W', 'Le Havre AC Women', 75, '#002D72', '#6CABDD'],
+          ['FCナントW', 'FC Nantes Women', 74, '#FFED00', '#009A44'],
+          ['ストラスブールW', 'RC Strasbourg W', 74, '#009FE3', '#FFFFFF'],
+          ['サンテティエンヌW', 'AS Saint-Étienne W', 74, '#008A44', '#FFFFFF'],
+          ['EAギャンガンW', 'EA Guingamp Women', 74, '#E30613', '#000000']
+        ]
+      },
+      {
+        league: 'Google Pixel FBL', country: 'ドイツ', category: 'women_club', editions: 'BOTH',
+        teams: [
+          ['フランクフルト・フラウエン', 'Eintracht Frankfurt W', 82, '#E1000F', '#000000'],
+          ['レバークーゼンW', 'Bayer 04 Leverkusen W', 79, '#E32221', '#000000'],
+          ['ホッフェンハイムW', 'TSG Hoffenheim W', 79, '#1961B5', '#FFFFFF'],
+          ['フライブルクW', 'SC Freiburg Women', 77, '#E30613', '#000000'],
+          ['SGSエッセン', 'SGS Essen', 77, '#5E2D79', '#FFFFFF'],
+          ['RBライプツィヒW', 'RB Leipzig Women', 77, '#DD0741', '#FFFFFF'],
+          ['ブレーメンW', 'SV Werder Bremen W', 76, '#1D9053', '#FFFFFF'],
+          ['1.FCケルンW', '1. FC Köln Women', 76, '#ED1C24', '#FFFFFF'],
+          ['カールツァイス・イェーナW', 'FC Carl Zeiss Jena W', 74, '#004A99', '#FFDD00'],
+          ['トゥルビネ・ポツダム', 'Turbine Potsdam', 74, '#004A99', '#FFFFFF']
+        ]
+      },
+      {
+        league: 'NWSL', country: 'アメリカ', category: 'women_club', editions: 'BOTH',
+        teams: [
+          ['カンザスシティ・カレント', 'Kansas City Current', 82, '#00A9E0', '#E30613'],
+          ['ワシントン・スピリット', 'Washington Spirit', 82, '#000000', '#FFDD00'],
+          ['ノースカロライナ・カレッジ', 'NC Courage', 80, '#002D72', '#E30613'],
+          ['サンディエゴ・ウェーブFC', 'San Diego Wave FC', 80, '#002D72', '#F43F5E'],
+          ['エンジェル・シティFC', 'Angel City FC', 79, '#000000', '#F7B5CD'],
+          ['ベイFC', 'Bay FC', 79, '#002D72', '#E30613'],
+          ['シカゴ・スターズFC', 'Chicago Stars FC', 79, '#6CABDD', '#E30613'],
+          ['シアトル・レインFC', 'Seattle Reign FC', 79, '#002D72', '#FDB913'],
+          ['レーシング・ルイビルFC', 'Racing Louisville FC', 78, '#5E2D79', '#C084FC'],
+          ['ユタ・ロイヤルズ', 'Utah Royals FC', 77, '#002D72', '#FFDD00'],
+          ['ヒューストン・ダッシュ', 'Houston Dash', 77, '#FF6600', '#6CABDD']
+        ]
+      },
+      {
+        league: 'Serie A Femminile', country: 'イタリア', category: 'women_club', editions: 'BOTH',
+        teams: [
+          ['ASローマ・ウィメン', 'AS Roma Women', 81, '#8E1F2F', '#F0BC42'],
+          ['インテル・ウィメン', 'Inter Women', 79, '#010E80', '#000000'],
+          ['フィオレンティーナW', 'Fiorentina Women', 79, '#482E92', '#FFFFFF'],
+          ['ACミラン・ウィメン', 'AC Milan Women', 78, '#FB090B', '#000000'],
+          ['ラツィオ・ウィメン', 'Lazio Women', 76, '#87D8F7', '#FFFFFF'],
+          ['コモ・ウィメン', 'FC Como Women', 76, '#005CA9', '#FFFFFF'],
+          ['サッスオーロW', 'Sassuolo Women', 76, '#00A752', '#000000'],
+          ['ナポリ・フェミニーレ', 'Napoli Femminile', 74, '#12A0D7', '#FFFFFF'],
+          ['サンプドリアW', 'Sampdoria Women', 74, '#005CA9', '#FFFFFF']
+        ]
+      }
+    ];
+
+    function ovrToStars(ovr) {
+      if (ovr >= 85) return 5.0;
+      if (ovr >= 81) return 4.5;
+      if (ovr >= 78) return 4.0;
+      if (ovr >= 74) return 3.5;
+      if (ovr >= 70) return 3.0;
+      if (ovr >= 66) return 2.5;
+      if (ovr >= 62) return 2.0;
+      if (ovr >= 58) return 1.5;
+      return 1.0;
+    }
+
+    const EXTRA_TEAMS = [];
+    let extraSeq = 1;
+    EXTRA_LEAGUE_GROUPS.forEach(group => {
+      group.teams.forEach(t => {
+        const ovr = t[2];
+        const atk = Math.min(99, ovr + (extraSeq % 3 === 0 ? 1 : 0));
+        const mid = ovr;
+        const def = Math.max(45, ovr - (extraSeq % 2 === 0 ? 1 : 0));
+        EXTRA_TEAMS.push({
+          id: `ext_${extraSeq++}`,
+          jp: t[0],
+          en: t[1],
+          league: group.league,
+          country: group.country,
+          category: group.category || 'club',
+          stars: ovrToStars(ovr),
+          ovr,
+          atk,
+          mid,
+          def,
+          c1: t[3],
+          c2: t[4],
+          editions: group.editions || 'BOTH'
+        });
+      });
+    });
+
+    const TEAMS = [
+      ...RAW_TEAMS.map(t => ({
+        id: t[0],
+        jp: t[1],
+        en: t[2],
+        league: t[3],
+        country: t[4],
+        category: t[5],
+        stars: t[6],
+        ovr: t[7],
+        atk: t[8],
+        mid: t[9],
+        def: t[10],
+        c1: t[11],
+        c2: t[12],
+        editions: t[13]
+      })),
+      ...EXTRA_TEAMS
+    ];
 
     const TOP_5_LEAGUES = new Set([
       'Premier League',
@@ -982,62 +1743,58 @@
       'Ligue 2 BKT'
     ]);
 
+    const CONMEBOL_LEAGUES = new Set([
+      'LPF Argentina',
+      'CONMEBOL Libertadores'
+    ]);
+
     // =========================================================================
-    // 3. APPLICATION STATE
+    // 3. APPLICATION STATE & INITIALIZATION
     // =========================================================================
     const MAX_REROLLS = 2;
 
     const state = {
-      edition: 'FC27',      // 'FC27' | 'FC26'
-      choiceCount: 4,       // 3 | 4 | 5 | 6
-      p1Choices: [],
-      p2Choices: [],
-      p1Selected: null,
-      p2Selected: null,
-      p1RerollsLeft: MAX_REROLLS,
-      p2RerollsLeft: MAX_REROLLS,
-      isDrawing: false,
+      edition: 'FC27',
+      choiceCount: 4,
+      p1Hand: [],
+      p2Hand: [],
+      p1SelectedId: null,
+      p2SelectedId: null,
+      rerollsLeft: { 1: MAX_REROLLS, 2: MAX_REROLLS },
       usedTeamIds: new Set(),
-      history: []
+      history: [],
+      isDrawing: false
     };
 
-    // Update reroll button labels and disabled states for both players
-    function updateRerollButtons() {
-      [1, 2].forEach(playerNum => {
-        const left = playerNum === 1 ? state.p1RerollsLeft : state.p2RerollsLeft;
-        const choices = playerNum === 1 ? state.p1Choices : state.p2Choices;
-        const btn = document.getElementById(`btn-reroll-p${playerNum}`);
-        const label = document.getElementById(`reroll-p${playerNum}-label`);
-
-        if (!btn || !label) return;
-
-        if (left > 0) {
-          label.textContent = `引き直し（残り${left}回）`;
-        } else {
-          label.textContent = '引き直し不可（0回）';
-        }
-
-        btn.disabled = state.isDrawing || choices.length === 0 || left <= 0;
-      });
+    // Load saved history safely
+    try {
+      const saved = localStorage.getItem('fc_random_team_history_v2');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) state.history = parsed;
+      }
+    } catch (e) {
+      // Ignore storage access errors in sandboxed iframes
     }
 
     // =========================================================================
-    // 4. FILTERING & POOL MANAGEMENT
+    // 4. FILTERING & POOL LOGIC
     // =========================================================================
-    function getFilteredPool() {
+    function getFilteredPool(excludeIds = new Set()) {
       const poolFilter = document.getElementById('pool-filter').value;
       const starFilter = document.getElementById('star-filter').value;
       const includeWomen = document.getElementById('toggle-women').checked;
+      const noDup = document.getElementById('toggle-nodup').checked;
 
       return TEAMS.filter(team => {
-        // Edition filter (FC27 vs FC26)
+        // Edition filter
         if (team.editions !== 'BOTH' && team.editions !== state.edition) {
           return false;
         }
 
         // Women's team toggle
         const isWomen = team.category === 'women_club' || team.category === 'women_national';
-        if (!includeWomen && isWomen) {
+        if (poolFilter !== 'women' && !includeWomen && isWomen) {
           return false;
         }
 
@@ -1048,6 +1805,10 @@
           if (!TOP_5_LEAGUES.has(team.league)) return false;
         } else if (poolFilter === 'lower') {
           if (!LOWER_LEAGUES.has(team.league)) return false;
+        } else if (poolFilter === 'conmebol') {
+          if (!CONMEBOL_LEAGUES.has(team.league)) return false;
+        } else if (poolFilter === 'women') {
+          if (!isWomen) return false;
         } else if (poolFilter === 'national') {
           if (team.category !== 'national' && team.category !== 'women_national') return false;
         }
@@ -1059,37 +1820,22 @@
         if (starFilter === '3.0under' && team.stars > 3.0) return false;
         if (starFilter === '2.5under' && team.stars > 2.5) return false;
 
+        // Exclusions
+        if (excludeIds.has(team.id)) return false;
+        if (noDup && state.usedTeamIds.has(team.id)) return false;
+
         return true;
       });
-    }
-
-    function shuffleArray(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
     }
 
     function updatePoolInfo() {
       const pool = getFilteredPool();
       document.getElementById('pool-count-label').textContent = `${pool.length} チーム`;
 
-      const usedCountEl = document.getElementById('used-count');
-      const resetBtn = document.getElementById('btn-reset-used');
-      usedCountEl.textContent = state.usedTeamIds.size;
-      if (state.usedTeamIds.size > 0) {
-        resetBtn.classList.remove('hidden');
-      } else {
-        resetBtn.classList.add('hidden');
-      }
-    }
-
-    function resetUsedPool() {
-      state.usedTeamIds.clear();
-      updatePoolInfo();
-      showToast('使用済みチームの履歴をリセットしました');
+      const usedCount = state.usedTeamIds.size;
+      const btnResetUsed = document.getElementById('btn-reset-used');
+      document.getElementById('used-count').textContent = usedCount;
+      btnResetUsed.classList.toggle('hidden', usedCount === 0);
     }
 
     function setEdition(edition) {
@@ -1115,209 +1861,301 @@
 
     function setChoiceCount(count) {
       state.choiceCount = count;
-      document.querySelectorAll('#choice-count-group .choice-btn').forEach(btn => {
-        const val = Number(btn.dataset.count);
-        if (val === count) {
-          btn.className = 'choice-btn py-2 rounded-lg text-sm font-black bg-lime-300 text-slate-950 shadow transition';
-        } else {
-          btn.className = 'choice-btn py-2 rounded-lg text-sm font-black bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
-        }
+      document.querySelectorAll('.choice-btn').forEach(btn => {
+        const isActive = Number(btn.dataset.count) === count;
+        btn.className = isActive
+          ? 'choice-btn py-2 rounded-lg text-sm font-black bg-lime-300 text-slate-950 shadow transition'
+          : 'choice-btn py-2 rounded-lg text-sm font-black bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
       });
       playSound('select');
+      updatePoolInfo();
+    }
+
+    function resetUsedPool() {
+      state.usedTeamIds.clear();
+      updatePoolInfo();
+      playSound('select');
+      showToast('使用済みチームのロックをリセットしました');
     }
 
     // =========================================================================
-    // 5. DRAW & REROLL LOGIC
+    // 5. SHUFFLE & DRAFT LOGIC
     // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     function drawHandForPlayers() {
-      const noDup = document.getElementById('toggle-nodup').checked;
+      const count = state.choiceCount;
       const balanceMode = document.getElementById('balance-mode').value;
-      const fullPool = getFilteredPool();
-      const needed = state.choiceCount * 2;
+      const noDup = document.getElementById('toggle-nodup').checked;
 
-      if (fullPool.length < needed) {
-        showToast(`チーム数が不足しています（必要: ${needed} / 現在: ${fullPool.length}）`);
-        return null;
-      }
+      let pool = getFilteredPool();
+      const needed = noDup ? count * 2 : count;
 
-      let workingPool = fullPool;
-      if (noDup) {
-        const unused = fullPool.filter(t => !state.usedTeamIds.has(t.id));
-        if (unused.length >= needed) {
-          workingPool = unused;
+      if (pool.length < needed) {
+        // If usedTeamIds caused shortage, inform user
+        if (state.usedTeamIds.size > 0 && noDup) {
+          showToast('残りの未使用チームが不足しています。使用済みリセットを実行してください。');
         } else {
-          state.usedTeamIds.clear();
-          updatePoolInfo();
-          showToast('全チーム一巡したため、使用済みリストを自動リセットしました');
+          showToast(`条件に合うチームが不足しています（必要: ${needed} / 現在: ${pool.length}）`);
         }
+        return false;
       }
+
+      let p1 = [];
+      let p2 = [];
 
       if (balanceMode === 'balanced') {
-        // Group teams by star rating and deal matching pairs to P1 & P2
-        const buckets = new Map();
-        workingPool.forEach(t => {
+        // Group by star rating so both players get identical star tiers
+        const byStar = {};
+        pool.forEach(t => {
           const key = t.stars.toFixed(1);
-          if (!buckets.has(key)) buckets.set(key, []);
-          buckets.get(key).push(t);
+          if (!byStar[key]) byStar[key] = [];
+          byStar[key].push(t);
         });
-        buckets.forEach((arr, key) => buckets.set(key, shuffleArray(arr)));
+        Object.keys(byStar).forEach(k => {
+          byStar[k] = shuffleArray(byStar[k]);
+        });
 
-        const p1 = [];
-        const p2 = [];
-        const keys = Array.from(buckets.keys());
-
+        const starKeys = Object.keys(byStar);
         let guard = 0;
-        while (p1.length < state.choiceCount && guard < 200) {
+        while (p1.length < count && guard < 300) {
           guard++;
-          const eligible = keys.filter(k => buckets.get(k).length >= 2);
+          const eligible = starKeys.filter(k => byStar[k].length >= (noDup ? 2 : 1));
           if (eligible.length === 0) break;
-          const k = eligible[Math.floor(Math.random() * eligible.length)];
-          p1.push(buckets.get(k).pop());
-          p2.push(buckets.get(k).pop());
+          const pickedKey = eligible[Math.floor(Math.random() * eligible.length)];
+          if (noDup) {
+            p1.push(byStar[pickedKey].pop());
+            p2.push(byStar[pickedKey].pop());
+          } else {
+            p1.push(byStar[pickedKey][Math.floor(Math.random() * byStar[pickedKey].length)]);
+            p2.push(byStar[pickedKey][Math.floor(Math.random() * byStar[pickedKey].length)]);
+          }
         }
 
         // Fill any remaining slots if exact star pairs ran out
-        const pickedIds = new Set([...p1, ...p2].map(t => t.id));
-        const remainder = shuffleArray(workingPool.filter(t => !pickedIds.has(t.id)));
-        while (p1.length < state.choiceCount && remainder.length > 0) p1.push(remainder.pop());
-        while (p2.length < state.choiceCount && remainder.length > 0) p2.push(remainder.pop());
+        const usedNow = new Set([...p1, ...p2].map(t => t.id));
+        const leftover = shuffleArray(pool.filter(t => !noDup || !usedNow.has(t.id)));
+        while (p1.length < count && leftover.length > 0) p1.push(leftover.pop());
+        while (p2.length < count && leftover.length > 0) p2.push(leftover.pop());
 
-        return { p1: shuffleArray(p1), p2: shuffleArray(p2) };
+        p1 = shuffleArray(p1);
+        p2 = shuffleArray(p2);
+      } else {
+        if (noDup) {
+          const shuffled = shuffleArray(pool);
+          p1 = shuffled.slice(0, count);
+          p2 = shuffled.slice(count, count * 2);
+        } else {
+          p1 = shuffleArray(pool).slice(0, count);
+          p2 = shuffleArray(pool).slice(0, count);
+        }
       }
 
-      // Classic complete random draw
-      const shuffled = shuffleArray(workingPool);
-      return {
-        p1: shuffled.slice(0, state.choiceCount),
-        p2: shuffled.slice(state.choiceCount, needed)
-      };
+      state.p1Hand = p1;
+      state.p2Hand = p2;
+      state.p1SelectedId = null;
+      state.p2SelectedId = null;
+      state.rerollsLeft = { 1: MAX_REROLLS, 2: MAX_REROLLS };
+      return true;
     }
 
     function startDraw() {
       if (state.isDrawing) return;
-      const result = drawHandForPlayers();
-      if (!result) return;
+      const ok = drawHandForPlayers();
+      if (!ok) return;
 
       state.isDrawing = true;
-      state.p1Selected = null;
-      state.p2Selected = null;
-      state.p1RerollsLeft = MAX_REROLLS;
-      state.p2RerollsLeft = MAX_REROLLS;
-
       document.getElementById('kickoff-banner').classList.add('hidden');
-      updateRerollButtons();
 
-      const fullPool = getFilteredPool();
+      // Short roulette tick sound sequence for excitement
       let ticks = 0;
-      const maxTicks = 9;
-
-      // Slot-machine shuffle animation before final reveal
-      const interval = setInterval(() => {
-        ticks++;
+      const tickTimer = setInterval(() => {
         playSound('tick');
-
-        if (ticks < maxTicks) {
-          const temp1 = shuffleArray(fullPool).slice(0, state.choiceCount);
-          const temp2 = shuffleArray(fullPool).slice(0, state.choiceCount);
-          renderShufflingCards(1, temp1);
-          renderShufflingCards(2, temp2);
-        } else {
-          clearInterval(interval);
-          state.p1Choices = result.p1;
-          state.p2Choices = result.p2;
+        ticks++;
+        if (ticks >= 4) {
+          clearInterval(tickTimer);
           state.isDrawing = false;
-
-          if (document.getElementById('toggle-nodup').checked) {
-            result.p1.forEach(t => state.usedTeamIds.add(t.id));
-            result.p2.forEach(t => state.usedTeamIds.add(t.id));
-            updatePoolInfo();
-          }
-
-          updateRerollButtons();
-
           playSound('reveal');
           renderDraftBoards();
+          updateRerollButtons();
         }
       }, 65);
     }
 
     function rerollPlayer(playerNum) {
       if (state.isDrawing) return;
-      if (playerNum === 1 && state.p1RerollsLeft <= 0) return;
-      if (playerNum === 2 && state.p2RerollsLeft <= 0) return;
+      if (state.rerollsLeft[playerNum] <= 0) return;
 
+      const count = state.choiceCount;
+      const balanceMode = document.getElementById('balance-mode').value;
       const noDup = document.getElementById('toggle-nodup').checked;
-      const currentIds = new Set([
-        ...state.p1Choices.map(t => t.id),
-        ...state.p2Choices.map(t => t.id)
-      ]);
 
-      let pool = getFilteredPool().filter(t => !currentIds.has(t.id));
+      const otherHand = playerNum === 1 ? state.p2Hand : state.p1Hand;
+      const currentHand = playerNum === 1 ? state.p1Hand : state.p2Hand;
+
+      const excludeIds = new Set();
       if (noDup) {
-        const unused = pool.filter(t => !state.usedTeamIds.has(t.id));
-        if (unused.length >= state.choiceCount) pool = unused;
+        otherHand.forEach(t => excludeIds.add(t.id));
+      }
+      currentHand.forEach(t => excludeIds.add(t.id));
+
+      let pool = getFilteredPool(excludeIds);
+      if (pool.length < count) {
+        // Fallback: only exclude the opponent's hand
+        const minExclude = new Set(noDup ? otherHand.map(t => t.id) : []);
+        pool = getFilteredPool(minExclude);
       }
 
-      if (pool.length < state.choiceCount) {
-        showToast('引き直し用の残りチームが不足しています');
+      if (pool.length < count) {
+        showToast('引き直しできる十分なチームが残っていません。');
         return;
       }
 
-      const newHand = shuffleArray(pool).slice(0, state.choiceCount);
-      if (noDup) {
-        newHand.forEach(t => state.usedTeamIds.add(t.id));
-        updatePoolInfo();
-      }
-
-      let remaining = 0;
-      if (playerNum === 1) {
-        state.p1Choices = newHand;
-        state.p1Selected = null;
-        state.p1RerollsLeft = Math.max(0, state.p1RerollsLeft - 1);
-        remaining = state.p1RerollsLeft;
+      let newHand = [];
+      if (balanceMode === 'balanced') {
+        const remaining = shuffleArray(pool);
+        otherHand.forEach(opp => {
+          const idx = remaining.findIndex(t => t.stars === opp.stars);
+          if (idx !== -1) {
+            newHand.push(remaining.splice(idx, 1)[0]);
+          }
+        });
+        while (newHand.length < count && remaining.length > 0) {
+          newHand.push(remaining.pop());
+        }
+        newHand = shuffleArray(newHand);
       } else {
-        state.p2Choices = newHand;
-        state.p2Selected = null;
-        state.p2RerollsLeft = Math.max(0, state.p2RerollsLeft - 1);
-        remaining = state.p2RerollsLeft;
+        newHand = shuffleArray(pool).slice(0, count);
       }
 
-      updateRerollButtons();
+      if (playerNum === 1) {
+        state.p1Hand = newHand;
+        state.p1SelectedId = null;
+      } else {
+        state.p2Hand = newHand;
+        state.p2SelectedId = null;
+      }
+
+      state.rerollsLeft[playerNum]--;
       document.getElementById('kickoff-banner').classList.add('hidden');
       playSound('reveal');
       renderDraftBoards();
-      showToast(`PLAYER ${playerNum} が候補を引き直しました！（残り${remaining}回）`);
+      updateRerollButtons();
+      showToast(`PLAYER ${playerNum} が引き直しました（残り${state.rerollsLeft[playerNum]}回）`);
     }
 
-    // =========================================================================
-    // 6. SVG CREST & STAR RATING RENDERERS
-    // =========================================================================
-    function getInitials(team) {
-      const words = team.en.replace(/\(.*?\)/g, '').trim().split(/\s+/);
-      if (words.length >= 2) {
-        return (words[0][0] + words[1][0] + (words[2] ? words[2][0] : '')).toUpperCase().slice(0, 3);
+    function selectTeam(playerNum, teamId) {
+      if (state.isDrawing) return;
+      if (playerNum === 1) {
+        state.p1SelectedId = teamId;
+      } else {
+        state.p2SelectedId = teamId;
       }
-      return team.en.slice(0, 3).toUpperCase();
+
+      playSound('select');
+      renderDraftBoards();
+      updateRerollButtons();
+
+      // If both players have selected a team, reveal KICK OFF! banner
+      if (state.p1SelectedId && state.p2SelectedId) {
+        playSound('whistle');
+        renderKickoffBanner();
+      }
     }
 
-    function renderCrestSVG(team, size = 46) {
-      const initials = getInitials(team);
-      const gradId = `crest-${team.id}-${Math.floor(Math.random() * 100000)}`;
+    function clearSelections() {
+      state.p1SelectedId = null;
+      state.p2SelectedId = null;
+      document.getElementById('kickoff-banner').classList.add('hidden');
+      playSound('select');
+      renderDraftBoards();
+      updateRerollButtons();
+    }
+
+    function confirmAndNextMatch() {
+      const p1Team = state.p1Hand.find(t => t.id === state.p1SelectedId);
+      const p2Team = state.p2Hand.find(t => t.id === state.p2SelectedId);
+
+      if (p1Team && p2Team) {
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 5);
+        state.history.unshift({
+          time: timeStr,
+          edition: state.edition,
+          p1: { jp: p1Team.jp, league: p1Team.league, ovr: p1Team.ovr, stars: p1Team.stars, c1: p1Team.c1, c2: p1Team.c2, en: p1Team.en },
+          p2: { jp: p2Team.jp, league: p2Team.league, ovr: p2Team.ovr, stars: p2Team.stars, c1: p2Team.c1, c2: p2Team.c2, en: p2Team.en }
+        });
+        if (state.history.length > 50) state.history.pop();
+
+        try {
+          localStorage.setItem('fc_random_team_history_v2', JSON.stringify(state.history));
+        } catch (e) {
+          // Ignore storage errors
+        }
+
+        if (document.getElementById('toggle-nodup').checked) {
+          state.usedTeamIds.add(p1Team.id);
+          state.usedTeamIds.add(p2Team.id);
+        }
+
+        renderHistory();
+        updatePoolInfo();
+      }
+
+      startDraw();
+    }
+
+    // =========================================================================
+    // 6. SVG CREST & UI RENDERING
+    // =========================================================================
+    function getTeamInitials(enName) {
+      const cleaned = enName
+        .replace(/\(.*?\)/g, '')
+        .replace(/\b(FC|CF|SC|AC|AS|SV|SK|CD|UD|RC|CA|VfB|VfL|TSG|RB|SL|GD|SD|US|SS|KV|KAA|KRC|BSC|FK|IF|BK|AIK|AFC|USC|SE|EC)\b/gi, '')
+        .trim();
+      const words = cleaned.split(/[\s\-/]+/).filter(Boolean);
+      if (words.length >= 2) {
+        return (words[0][0] + words[1][0]).toUpperCase();
+      }
+      if (words.length === 1) {
+        return words[0].slice(0, 2).toUpperCase();
+      }
+      return enName.slice(0, 2).toUpperCase();
+    }
+
+    function getContrastText(hex) {
+      const c = (hex || '#1e293b').replace('#', '');
+      if (c.length !== 6) return '#ffffff';
+      const r = parseInt(c.slice(0, 2), 16);
+      const g = parseInt(c.slice(2, 4), 16);
+      const b = parseInt(c.slice(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.68 ? '#0f172a' : '#ffffff';
+    }
+
+    function renderCrestSVG(team, size = 44) {
+      const initials = getTeamInitials(team.en);
+      const gradId = `g_${team.id || Math.random().toString(36).slice(2, 8)}_${size}`;
+      const textColor = getContrastText(team.c1);
       return `
-        <svg width="${size}" height="${size}" viewBox="0 0 64 64" class="shrink-0 drop-shadow-md" aria-hidden="true">
+        <svg width="${size}" height="${size}" viewBox="0 0 48 48" class="shrink-0 drop-shadow">
           <defs>
             <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="${team.c1}" />
               <stop offset="100%" stop-color="${team.c2}" />
             </linearGradient>
           </defs>
-          <path d="M32 4 L54 12 V30 C54 45 44 55 32 60 C20 55 10 45 10 30 V12 Z"
-                fill="url(#${gradId})" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
-          <path d="M32 7 L51 14 V30 C51 43 42 52 32 56.5 V7 Z"
-                fill="rgba(0,0,0,0.16)" />
-          <text x="32" y="36" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif"
-                font-weight="900" font-size="14" letter-spacing="0.5"
-                style="paint-order: stroke; stroke: rgba(0,0,0,0.65); stroke-width: 3px; stroke-linejoin: round;">
+          <path d="M24 3 L42 10 V24 C42 35 33 42 24 46 C15 42 6 35 6 24 V10 Z"
+            fill="url(#${gradId})" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+          <text x="24" y="29" text-anchor="middle" fill="${textColor}"
+            font-family="Inter, sans-serif" font-weight="900" font-size="14" letter-spacing="0.5">
             ${initials}
           </text>
         </svg>
@@ -1326,248 +2164,192 @@
 
     function renderStarsHTML(stars) {
       const full = Math.floor(stars);
-      const hasHalf = stars % 1 !== 0;
-      const empty = 5 - full - (hasHalf ? 1 : 0);
-      let html = '<span class="inline-flex items-center gap-0.5 text-amber-400 text-xs" aria-label="星' + stars + '">';
-      for (let i = 0; i < full; i++) html += '<span>★</span>';
-      if (hasHalf) html += '<span class="text-amber-300/80">½</span>';
-      for (let i = 0; i < empty; i++) html += '<span class="text-slate-600">★</span>';
-      html += `<span class="ml-1 text-[10px] font-bold text-slate-400">${stars.toFixed(1)}</span></span>`;
-      return html;
+      const half = stars % 1 !== 0;
+      const empty = 5 - full - (half ? 1 : 0);
+      return `
+        <span class="text-amber-400 tracking-tighter text-xs">${'★'.repeat(full)}${half ? '½' : ''}</span><span class="text-slate-600 text-xs">${'★'.repeat(Math.max(0, empty))}</span>
+        <span class="text-[11px] font-bold text-slate-400 ml-1">${stars.toFixed(1)}</span>
+      `;
     }
 
-    // =========================================================================
-    // 7. BOARD RENDERING & TEAM SELECTION
-    // =========================================================================
-    function renderShufflingCards(playerNum, teams) {
-      const container = document.getElementById(`p${playerNum}-cards-container`);
-      const statusText = document.getElementById(`p${playerNum}-status-text`);
-      statusText.textContent = '抽選中...';
+    function updateRerollButtons() {
+      [1, 2].forEach(p => {
+        const btn = document.getElementById(`btn-reroll-p${p}`);
+        const label = document.getElementById(`reroll-p${p}-label`);
+        const hand = p === 1 ? state.p1Hand : state.p2Hand;
+        const left = state.rerollsLeft[p];
+        const bothLocked = Boolean(state.p1SelectedId && state.p2SelectedId);
 
-      container.innerHTML = teams.map(team => `
-        <div class="rounded-xl bg-fc-card/70 border border-slate-700/70 p-3 flex items-center gap-3 opacity-80">
-          ${renderCrestSVG(team, 42)}
-          <div class="min-w-0 flex-1">
-            <div class="text-sm font-black text-white truncate">${team.jp}</div>
-            <div class="text-[11px] text-slate-400 truncate">${team.league}</div>
-          </div>
-          <div class="text-base font-black text-slate-500">${team.ovr}</div>
-        </div>
-      `).join('');
-    }
-
-    function renderDraftBoards() {
-      const blindMode = document.getElementById('toggle-blind').checked;
-      const bothSelected = Boolean(state.p1Selected && state.p2Selected);
-
-      [1, 2].forEach(playerNum => {
-        const container = document.getElementById(`p${playerNum}-cards-container`);
-        const statusText = document.getElementById(`p${playerNum}-status-text`);
-        const choices = playerNum === 1 ? state.p1Choices : state.p2Choices;
-        const selected = playerNum === 1 ? state.p1Selected : state.p2Selected;
-        const accentBorder = playerNum === 1 ? 'border-cyan-400 bg-cyan-500/15 shadow-lg shadow-cyan-500/10' : 'border-rose-400 bg-rose-500/15 shadow-lg shadow-rose-500/10';
-        const badgeClass = playerNum === 1 ? 'bg-cyan-400 text-slate-950' : 'bg-rose-500 text-white';
-
-        if (choices.length === 0) {
-          statusText.textContent = '抽選ボタンを押してください';
-          container.innerHTML = `
-            <div class="col-span-full py-12 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
-              <p class="text-sm font-bold">「抽選スタート」でP${playerNum}の候補が表示されます</p>
-            </div>
-          `;
-          return;
-        }
-
-        // Blind mode: hide choices once this player has locked in, until both players finish
-        if (blindMode && selected && !bothSelected) {
-          statusText.textContent = '🔒 秘密裏にチーム確定済み（相手待ち）';
-          container.innerHTML = `
-            <div class="col-span-full py-10 px-4 text-center rounded-xl bg-slate-900/90 border border-dashed ${playerNum === 1 ? 'border-cyan-400/60' : 'border-rose-400/60'} animate-card-in">
-              <div class="text-2xl mb-2">🔒</div>
-              <p class="text-sm font-black text-white">PLAYER ${playerNum} チーム選択完了！</p>
-              <p class="text-xs text-slate-400 mt-1">相手の選択が終わると同時に公開されます</p>
-            </div>
-          `;
-          return;
-        }
-
-        if (selected) {
-          statusText.textContent = `決定: ${selected.jp} (OVR ${selected.ovr})`;
+        if (left > 0) {
+          label.textContent = `引き直し（残り${left}回）`;
+          btn.disabled = hand.length === 0 || bothLocked;
         } else {
-          statusText.textContent = `${choices.length}チームから1つをタップして選択`;
+          label.textContent = '引き直し不可 (0回)';
+          btn.disabled = true;
         }
-
-        container.innerHTML = choices.map((team, idx) => {
-          const isSelected = selected && selected.id === team.id;
-          const isDimmed = selected && !isSelected;
-          const isWomen = team.category === 'women_club' || team.category === 'women_national';
-
-          return `
-            <button type="button" onclick="selectTeam(${playerNum}, '${team.id}')"
-              style="animation-delay: ${idx * 45}ms"
-              class="team-card animate-card-in text-left w-full rounded-xl p-3 border relative overflow-hidden
-                     ${isSelected ? accentBorder : 'bg-fc-card border-fc-border hover:border-slate-500'}
-                     ${isDimmed ? 'opacity-50 hover:opacity-90' : ''}">
-              <div class="flex items-start gap-3">
-                ${renderCrestSVG(team, 46)}
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-sm font-black text-white truncate">${team.jp}</span>
-                    ${isSelected ? `<span class="shrink-0 text-[10px] font-black px-1.5 py-0.5 rounded ${badgeClass}">決定</span>` : ''}
-                  </div>
-                  <div class="text-[11px] text-slate-400 truncate mt-0.5">
-                    ${team.league} ${isWomen ? '• 女子' : ''}
-                  </div>
-                  <div class="mt-1.5 flex items-center justify-between gap-2">
-                    ${renderStarsHTML(team.stars)}
-                    <div class="flex items-center gap-1.5 text-[10px] font-bold">
-                      <span class="px-1.5 py-0.5 rounded bg-slate-900/90 text-lime-300 border border-slate-700 font-black">OVR ${team.ovr}</span>
-                    </div>
-                  </div>
-                  <div class="mt-1.5 grid grid-cols-3 gap-1 text-[10px] text-slate-400">
-                    <div class="bg-slate-900/60 rounded px-1.5 py-0.5 text-center">ATK <span class="text-slate-200 font-bold">${team.atk}</span></div>
-                    <div class="bg-slate-900/60 rounded px-1.5 py-0.5 text-center">MID <span class="text-slate-200 font-bold">${team.mid}</span></div>
-                    <div class="bg-slate-900/60 rounded px-1.5 py-0.5 text-center">DEF <span class="text-slate-200 font-bold">${team.def}</span></div>
-                  </div>
-                </div>
-              </div>
-            </button>
-          `;
-        }).join('');
       });
     }
 
-    function selectTeam(playerNum, teamId) {
-      if (state.isDrawing) return;
-      const choices = playerNum === 1 ? state.p1Choices : state.p2Choices;
-      const team = choices.find(t => t.id === teamId);
-      if (!team) return;
+    function renderPlayerBoard(playerNum) {
+      const container = document.getElementById(`p${playerNum}-cards-container`);
+      const statusText = document.getElementById(`p${playerNum}-status-text`);
+      const hand = playerNum === 1 ? state.p1Hand : state.p2Hand;
+      const selectedId = playerNum === 1 ? state.p1SelectedId : state.p2SelectedId;
+      const bothSelected = Boolean(state.p1SelectedId && state.p2SelectedId);
+      const blindMode = document.getElementById('toggle-blind').checked;
 
-      if (playerNum === 1) {
-        state.p1Selected = team;
-      } else {
-        state.p2Selected = team;
+      if (hand.length === 0) {
+        statusText.textContent = '抽選ボタンを押してください';
+        container.innerHTML = `
+          <div class="col-span-full py-12 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+            <p class="text-sm font-bold">「抽選スタート」でP${playerNum}の候補が表示されます</p>
+          </div>
+        `;
+        return;
       }
 
-      playSound('select');
-      renderDraftBoards();
-
-      if (state.p1Selected && state.p2Selected) {
-        renderKickoffBanner();
-        playSound('whistle');
+      const selectedTeam = hand.find(t => t.id === selectedId);
+      if (selectedTeam) {
+        if (blindMode && !bothSelected) {
+          statusText.textContent = '秘密決定済み（相手の選択待ち...）';
+          container.innerHTML = `
+            <div class="col-span-full py-10 px-4 text-center rounded-xl bg-slate-900/90 border-2 border-dashed ${playerNum === 1 ? 'border-cyan-400/60' : 'border-rose-400/60'} animate-card-in">
+              <div class="text-2xl mb-2">🔒</div>
+              <p class="text-sm sm:text-base font-black text-white">PLAYER ${playerNum} 選択完了！</p>
+              <p class="text-xs text-slate-400 mt-1">相手がチームを選び終わると同時に公開されます</p>
+            </div>
+          `;
+          return;
+        }
+        statusText.textContent = `決定: ${selectedTeam.jp} (OVR ${selectedTeam.ovr})`;
       } else {
-        document.getElementById('kickoff-banner').classList.add('hidden');
+        statusText.textContent = `${hand.length}チームから1つをタップして選択`;
       }
+
+      const activeBorder = playerNum === 1
+        ? 'border-cyan-400 bg-cyan-950/30 shadow-lg shadow-cyan-500/15'
+        : 'border-rose-400 bg-rose-950/30 shadow-lg shadow-rose-500/15';
+      const badgeClass = playerNum === 1
+        ? 'bg-cyan-400 text-slate-950'
+        : 'bg-rose-500 text-white';
+
+      container.innerHTML = hand.map((team, idx) => {
+        const isSelected = team.id === selectedId;
+        const dimOthers = selectedId && !isSelected ? 'opacity-55 hover:opacity-95' : '';
+        return `
+          <button type="button" onclick="selectTeam(${playerNum}, '${team.id}')"
+            style="animation-delay: ${idx * 45}ms"
+            class="team-card animate-card-in text-left w-full rounded-xl p-3 border ${isSelected ? activeBorder : 'border-slate-800 bg-fc-card/90 hover:border-slate-600'} ${dimOthers} flex flex-col gap-2">
+            <div class="flex items-center gap-3 w-full">
+              ${renderCrestSVG(team, 42)}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <h4 class="text-sm font-black text-white truncate">${team.jp}</h4>
+                  ${isSelected ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black shrink-0 ${badgeClass}">決定</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 truncate">${team.league}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 w-full">
+              <div class="flex items-center">${renderStarsHTML(team.stars)}</div>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] font-black text-lime-300">
+                OVR ${team.ovr}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px] font-bold text-slate-400 bg-slate-950/60 rounded-lg py-1 w-full">
+              <div>ATK <span class="text-white">${team.atk}</span></div>
+              <div>MID <span class="text-white">${team.mid}</span></div>
+              <div>DEF <span class="text-white">${team.def}</span></div>
+            </div>
+          </button>
+        `;
+      }).join('');
     }
 
-    function clearSelections() {
-      state.p1Selected = null;
-      state.p2Selected = null;
-      document.getElementById('kickoff-banner').classList.add('hidden');
-      playSound('select');
-      renderDraftBoards();
+    function renderDraftBoards() {
+      renderPlayerBoard(1);
+      renderPlayerBoard(2);
     }
 
     function renderKickoffBanner() {
-      const p1 = state.p1Selected;
-      const p2 = state.p2Selected;
+      const p1 = state.p1Hand.find(t => t.id === state.p1SelectedId);
+      const p2 = state.p2Hand.find(t => t.id === state.p2SelectedId);
       if (!p1 || !p2) return;
 
-      const banner = document.getElementById('kickoff-banner');
+      const renderFinalCard = (team, label, labelColor) => `
+        ${renderCrestSVG(team, 58)}
+        <div class="min-w-0 flex-1">
+          <div class="text-[11px] font-black uppercase tracking-wider ${labelColor}">${label}</div>
+          <div class="text-base sm:text-lg font-black text-white truncate">${team.jp}</div>
+          <div class="text-xs text-slate-400 truncate">${team.league} • ${team.country}</div>
+          <div class="mt-1 flex items-center gap-2">
+            ${renderStarsHTML(team.stars)}
+            <span class="px-2 py-0.5 rounded bg-lime-300/15 border border-lime-300/40 text-lime-300 text-xs font-black">OVR ${team.ovr}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('kickoff-p1-card').innerHTML = renderFinalCard(p1, 'PLAYER 1 (HOME)', 'text-cyan-300');
+      document.getElementById('kickoff-p2-card').innerHTML = renderFinalCard(p2, 'PLAYER 2 (AWAY)', 'text-rose-400');
+
       const diff = Math.abs(p1.ovr - p2.ovr);
       document.getElementById('kickoff-ovr-diff').textContent = `OVR差 ${diff}`;
 
-      document.getElementById('kickoff-p1-card').innerHTML = `
-        ${renderCrestSVG(p1, 56)}
-        <div class="min-w-0 flex-1">
-          <span class="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-cyan-400 text-slate-950 mb-1">PLAYER 1 (HOME)</span>
-          <div class="text-base sm:text-lg font-black text-white truncate">${p1.jp}</div>
-          <div class="text-xs text-slate-400 truncate">${p1.league} (${p1.country})</div>
-          <div class="mt-1 flex items-center gap-2">
-            ${renderStarsHTML(p1.stars)}
-            <span class="text-xs font-black text-lime-300">OVR ${p1.ovr}</span>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('kickoff-p2-card').innerHTML = `
-        ${renderCrestSVG(p2, 56)}
-        <div class="min-w-0 flex-1">
-          <span class="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-rose-500 text-white mb-1">PLAYER 2 (AWAY)</span>
-          <div class="text-base sm:text-lg font-black text-white truncate">${p2.jp}</div>
-          <div class="text-xs text-slate-400 truncate">${p2.league} (${p2.country})</div>
-          <div class="mt-1 flex items-center gap-2">
-            ${renderStarsHTML(p2.stars)}
-            <span class="text-xs font-black text-lime-300">OVR ${p2.ovr}</span>
-          </div>
-        </div>
-      `;
-
       const stats = [
-        { label: 'ATK (攻撃)', v1: p1.atk, v2: p2.atk },
-        { label: 'MID (中盤)', v1: p1.mid, v2: p2.mid },
-        { label: 'DEF (守備)', v1: p1.def, v2: p2.def }
+        { label: 'ATK', v1: p1.atk, v2: p2.atk },
+        { label: 'MID', v1: p1.mid, v2: p2.mid },
+        { label: 'DEF', v1: p1.def, v2: p2.def }
       ];
 
       document.getElementById('kickoff-comparison').innerHTML = stats.map(s => {
-        const total = s.v1 + s.v2 || 1;
-        const pct1 = Math.round((s.v1 / total) * 100);
+        const w1 = Math.min(100, Math.max(20, s.v1));
+        const w2 = Math.min(100, Math.max(20, s.v2));
         return `
-          <div class="flex items-center gap-3 text-xs">
-            <span class="w-8 text-right font-black ${s.v1 >= s.v2 ? 'text-cyan-300' : 'text-slate-400'}">${s.v1}</span>
-            <div class="flex-1">
-              <div class="text-[10px] text-center text-slate-400 font-bold mb-0.5">${s.label}</div>
-              <div class="h-2 rounded-full bg-rose-500/80 overflow-hidden flex">
-                <div class="h-full bg-cyan-400 transition-all duration-500" style="width: ${pct1}%"></div>
+          <div class="grid grid-cols-11 items-center gap-2 text-xs font-bold">
+            <div class="col-span-4 flex items-center justify-end gap-2">
+              <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden flex justify-end">
+                <div class="h-full bg-cyan-400 rounded-full" style="width:${w1}%"></div>
+              </div>
+              <span class="w-6 text-right text-cyan-300">${s.v1}</span>
+            </div>
+            <div class="col-span-3 text-center text-[11px] text-slate-400 font-black">${s.label}</div>
+            <div class="col-span-4 flex items-center gap-2">
+              <span class="w-6 text-rose-400">${s.v2}</span>
+              <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full" style="width:${w2}%"></div>
               </div>
             </div>
-            <span class="w-8 text-left font-black ${s.v2 >= s.v1 ? 'text-rose-300' : 'text-slate-400'}">${s.v2}</span>
           </div>
         `;
       }).join('');
 
+      const banner = document.getElementById('kickoff-banner');
       banner.classList.remove('hidden');
       banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     // =========================================================================
-    // 8. HISTORY & TOAST NOTIFICATIONS
+    // 7. HISTORY MODAL & TOAST NOTIFICATIONS
     // =========================================================================
-    function confirmAndNextMatch() {
-      if (state.p1Selected && state.p2Selected) {
-        const now = new Date();
-        const timeStr = now.toTimeString().slice(0, 5);
-        state.history.unshift({
-          time: timeStr,
-          edition: state.edition,
-          p1: state.p1Selected,
-          p2: state.p2Selected
-        });
-        renderHistory();
-      }
-      startDraw();
-    }
-
     function renderHistory() {
-      const badge = document.getElementById('history-badge');
+      document.getElementById('history-badge').textContent = state.history.length;
       const list = document.getElementById('history-list');
-      badge.textContent = state.history.length;
-
       if (state.history.length === 0) {
         list.innerHTML = '<p class="text-center text-xs text-slate-500 py-8">まだ確定した対戦履歴がありません。</p>';
         return;
       }
 
       list.innerHTML = state.history.map((item, idx) => `
-        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-lime-300">#${state.history.length - idx}</span>
-            <span class="text-[10px] font-bold text-slate-400">[${item.edition}]</span>
-            <span class="font-bold text-cyan-300 truncate">${item.p1.jp}</span>
-            <span class="text-slate-500 font-black italic">vs</span>
-            <span class="font-bold text-rose-300 truncate">${item.p2.jp}</span>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span class="font-bold text-lime-300">#${state.history.length - idx} • ${item.edition}</span>
+            <span>${item.time}</span>
           </div>
-          <span class="text-[11px] text-slate-500 shrink-0">${item.time}</span>
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-black">
+            <span class="text-cyan-300 truncate flex-1">${item.p1.jp} <span class="text-[11px] text-slate-400">(${item.p1.ovr})</span></span>
+            <span class="text-slate-500 italic px-1">VS</span>
+            <span class="text-rose-400 truncate flex-1 text-right">${item.p2.jp} <span class="text-[11px] text-slate-400">(${item.p2.ovr})</span></span>
+          </div>
         </div>
       `).join('');
     }
@@ -1575,37 +2357,44 @@
     function toggleHistoryModal() {
       const modal = document.getElementById('history-modal');
       modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderHistory();
+      }
     }
 
     function clearHistory() {
       state.history = [];
+      try {
+        localStorage.removeItem('fc_random_team_history_v2');
+      } catch (e) {
+        // Ignore storage errors
+      }
       renderHistory();
       showToast('対戦履歴をクリアしました');
     }
 
     let toastTimer = null;
-    function showToast(message) {
+    function showToast(msg) {
       const box = document.getElementById('toast-box');
-      const msgEl = document.getElementById('toast-message');
-      msgEl.textContent = message;
-
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
       box.classList.remove('opacity-0', 'translate-y-2');
       box.classList.add('opacity-100', 'translate-y-0');
 
-      clearTimeout(toastTimer);
+      if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        box.classList.remove('opacity-100', 'translate-y-0');
         box.classList.add('opacity-0', 'translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
       }, 2400);
     }
 
     // =========================================================================
-    // 9. INITIALIZATION
+    // 8. BOOTSTRAP
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       updatePoolInfo();
-      updateRerollButtons();
       renderHistory();
+      updateRerollButtons();
     });
   </script>
 </body>
