@@ -1,1341 +1,1450 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>FC 27 / FC 26 ランダムチーム ジェネレータ</title>
-<style>
-  :root {
-    --bg-dark: #090d16;
-    --bg-panel: #121928;
-    --bg-card: #1a2438;
-    --bg-card-hover: #22304a;
-    --border-color: #2a3954;
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --p1-color: #38bdf8;
-    --p1-glow: rgba(56, 189, 248, 0.3);
-    --p2-color: #fb7185;
-    --p2-glow: rgba(251, 113, 133, 0.3);
-    --accent-green: #22c55e;
-    --accent-gold: #facc15;
-    --accent-purple: #a855f7;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    background: radial-gradient(circle at top center, #132038 0%, var(--bg-dark) 60%);
-    color: var(--text-main);
-    min-height: 100vh;
-    padding: 16px;
-    line-height: 1.5;
-  }
-
-  .container {
-    max-width: 1120px;
-    margin: 0 auto;
-  }
-
-  /* Header */
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 20px;
-    background: rgba(18, 25, 40, 0.9);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    margin-bottom: 16px;
-    backdrop-filter: blur(8px);
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .brand-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #22c55e, #0ea5e9);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 900;
-    color: #090d16;
-    box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
-  }
-
-  .brand h1 {
-    font-size: 1.2rem;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-  }
-
-  .brand p {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-  }
-
-  .season-switcher {
-    display: flex;
-    background: #0b111e;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 4px;
-    gap: 4px;
-  }
-
-  .season-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 7px 14px;
-    border-radius: 7px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .season-btn.active {
-    background: var(--accent-green);
-    color: #052e16;
-    box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
-  }
-
-  /* Controls Panel */
-  .controls {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 16px 20px;
-    margin-bottom: 18px;
-  }
-
-  .controls-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 14px;
-    align-items: end;
-  }
-
-  .control-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .control-group label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  select, .seg-control {
-    background: #0c1322;
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    border-radius: 9px;
-    font-size: 0.9rem;
-  }
-
-  select {
-    padding: 9px 12px;
-    outline: none;
-    cursor: pointer;
-  }
-
-  select:focus {
-    border-color: var(--accent-green);
-  }
-
-  .seg-control {
-    display: flex;
-    padding: 3px;
-    gap: 3px;
-  }
-
-  .seg-btn {
-    flex: 1;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 6px 0;
-    border-radius: 6px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .seg-btn.active {
-    background: #2563eb;
-    color: #fff;
-  }
-
-  .toggles-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .toggles-left {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: center;
-  }
-
-  .toggle-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .toggle-label input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent-green);
-    cursor: pointer;
-  }
-
-  .action-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
-
-  .btn {
-    border: none;
-    border-radius: 10px;
-    padding: 10px 18px;
-    font-size: 0.92rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #22c55e, #16a34a);
-    color: #052e16;
-    box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
-    padding: 11px 24px;
-    font-size: 0.98rem;
-  }
-
-  .btn-secondary {
-    background: #1e293b;
-    color: var(--text-main);
-    border: 1px solid var(--border-color);
-  }
-
-  .btn-secondary:hover:not(:disabled) {
-    background: #2a3954;
-  }
-
-  /* Status Banner */
-  .status-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-    font-size: 0.84rem;
-    color: var(--text-muted);
-    padding: 0 4px;
-  }
-
-  .badge-info {
-    background: rgba(56, 189, 248, 0.12);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.78rem;
-  }
-
-  /* Matchup Arena */
-  .arena {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-  }
-
-  @media (max-width: 768px) {
-    .arena {
-      grid-template-columns: 1fr;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FC ランダムチーム ジェネレーター | FC 27 & FC 26</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,500;0,700;0,800;0,900;1,800;1,900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            display: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            fc: {
+              bg: '#070b14',
+              panel: '#0f1626',
+              card: '#151e32',
+              border: '#23304d',
+              lime: '#bef264',
+              limeBright: '#d9f99d',
+              cyan: '#38bdf8',
+              pink: '#f43f5e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(190, 242, 100, 0.07) 0%, transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #070b14 0%, #0b1120 100%);
+      min-height: 100vh;
     }
-  }
 
-  .player-panel {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .player-panel.p1 {
-    border-top: 4px solid var(--p1-color);
-  }
-
-  .player-panel.p2 {
-    border-top: 4px solid var(--p2-color);
-  }
-
-  .player-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .player-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.05rem;
-    font-weight: 800;
-  }
-
-  .player-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-  }
-
-  .p1 .player-dot { background: var(--p1-color); box-shadow: 0 0 10px var(--p1-color); }
-  .p2 .player-dot { background: var(--p2-color); box-shadow: 0 0 10px var(--p2-color); }
-
-  .reroll-btn {
-    background: #1e293b;
-    color: var(--text-main);
-    border: 1px solid var(--border-color);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .reroll-btn:hover:not(:disabled) {
-    background: #2c3c58;
-    border-color: var(--accent-gold);
-    color: var(--accent-gold);
-  }
-
-  .reroll-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  /* Candidate Cards */
-  .candidates-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .team-card {
-    background: var(--bg-card);
-    border: 2px solid var(--border-color);
-    border-radius: 12px;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    cursor: pointer;
-    transition: all 0.18s;
-    position: relative;
-  }
-
-  .team-card:hover {
-    background: var(--bg-card-hover);
-    transform: translateY(-1px);
-  }
-
-  .p1 .team-card.selected {
-    border-color: var(--p1-color);
-    background: rgba(56, 189, 248, 0.14);
-    box-shadow: 0 0 16px var(--p1-glow);
-  }
-
-  .p2 .team-card.selected {
-    border-color: var(--p2-color);
-    background: rgba(251, 113, 133, 0.14);
-    box-shadow: 0 0 16px var(--p2-glow);
-  }
-
-  .team-card.blind-locked {
-    border-color: var(--accent-purple);
-    background: rgba(168, 85, 247, 0.14);
-  }
-
-  .crest {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 0.85rem;
-    letter-spacing: 0.03em;
-    flex-shrink: 0;
-    border: 2px solid rgba(255,255,255,0.22);
-    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-  }
-
-  .team-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .team-name {
-    font-size: 0.98rem;
-    font-weight: 800;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .team-meta {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 2px;
-  }
-
-  .team-stars {
-    color: var(--accent-gold);
-    font-size: 0.88rem;
-    letter-spacing: 1px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .select-pill {
-    font-size: 0.72rem;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 999px;
-    text-transform: uppercase;
-    display: none;
-  }
-
-  .p1 .team-card.selected .select-pill {
-    display: inline-block;
-    background: var(--p1-color);
-    color: #082f49;
-  }
-
-  .p2 .team-card.selected .select-pill {
-    display: inline-block;
-    background: var(--p2-color);
-    color: #4c0519;
-  }
-
-  .blind-notice {
-    text-align: center;
-    padding: 20px 14px;
-    background: rgba(168, 85, 247, 0.12);
-    border: 1px dashed rgba(168, 85, 247, 0.5);
-    border-radius: 12px;
-    color: #e9d5ff;
-    font-weight: 700;
-    font-size: 0.92rem;
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 36px 16px;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    border: 1px dashed var(--border-color);
-    border-radius: 12px;
-  }
-
-  /* Kick Off Modal / Banner */
-  .kickoff-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 8, 16, 0.86);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 16px;
-    animation: fadeIn 0.25s ease;
-  }
-
-  .kickoff-overlay.show {
-    display: flex;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes popIn {
-    0% { transform: scale(0.88); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-
-  .kickoff-card {
-    width: 100%;
-    max-width: 680px;
-    background: linear-gradient(160deg, #162136 0%, #0d1424 100%);
-    border: 2px solid var(--accent-green);
-    border-radius: 20px;
-    padding: 26px 22px;
-    text-align: center;
-    box-shadow: 0 0 50px rgba(34, 197, 94, 0.28);
-    animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-  }
-
-  .kickoff-title {
-    font-size: 2rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    color: var(--accent-green);
-    text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
-    margin-bottom: 6px;
-  }
-
-  .kickoff-sub {
-    font-size: 0.86rem;
-    color: var(--text-muted);
-    margin-bottom: 22px;
-  }
-
-  .matchup-box {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 24px;
-  }
-
-  @media (max-width: 560px) {
-    .matchup-box {
-      grid-template-columns: 1fr;
+    /* Broadcast angled accent badge */
+    .fc-slant {
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
     }
-  }
 
-  .matchup-team {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 16px 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
+    /* Card reveal & hover transitions */
+    .team-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease,
+                  box-shadow 0.22s ease,
+                  background-color 0.2s ease;
+    }
+    .team-card:hover {
+      transform: translateY(-3px);
+    }
 
-  .matchup-team.p1 { border-color: rgba(56, 189, 248, 0.5); }
-  .matchup-team.p2 { border-color: rgba(251, 113, 133, 0.5); }
+    @keyframes cardPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-card-in {
+      animation: cardPopIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
 
-  .matchup-crest {
-    width: 60px;
-    height: 60px;
-    border-radius: 14px;
-    font-size: 1.15rem;
-  }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(190, 242, 100, 0.35); }
+      50% { box-shadow: 0 0 24px 4px rgba(190, 242, 100, 0.2); }
+    }
+    .glow-lime {
+      animation: pulseGlow 2.4s infinite;
+    }
 
-  .vs-badge {
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: var(--accent-gold);
-    font-style: italic;
-  }
-
-  .kickoff-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  /* History Section */
-  .history-panel {
-    margin-top: 18px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 14px 18px;
-  }
-
-  .history-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .history-header h3 {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
-
-  .history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    max-height: 160px;
-    overflow-y: auto;
-  }
-
-  .history-item {
-    font-size: 0.82rem;
-    background: #0d1424;
-    padding: 7px 12px;
-    border-radius: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .btn-xs {
-    padding: 5px 10px;
-    font-size: 0.75rem;
-    border-radius: 6px;
-  }
-</style>
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23304d;
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body>
-<div class="container">
-  <header>
-    <div class="brand">
-      <div class="brand-icon">FC</div>
-      <div>
-        <h1>RANDOM TEAM GENERATOR</h1>
-        <p>Switch版FIFA「ランダムチーム」完全再現ツール（オフライン対応）</p>
+<body class="antialiased selection:bg-lime-300 selection:text-slate-950">
+
+  <!-- Top Broadcast Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lime-300 to-emerald-400 flex items-center justify-center text-slate-950 font-black italic text-lg shadow-lg shadow-lime-400/20">
+          FC
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black tracking-tight text-white">
+              ランダムチーム <span class="text-lime-300 italic">RANDOM TEAMS</span>
+            </h1>
+            <span class="hidden md:inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+              KICK-OFF HOUSE RULES
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            Switch版FIFAの名物ルールを最新ロスターで再現
+          </p>
+        </div>
       </div>
-    </div>
-    <div class="season-switcher" role="group" aria-label="シーズン切り替え">
-      <button class="season-btn active" id="btn-fc27" onclick="setSeason('fc27')">FC 27 (26/27)</button>
-      <button class="season-btn" id="btn-fc26" onclick="setSeason('fc26')">FC 26 (25/26)</button>
+
+      <!-- Right Controls: Edition Toggle, Sound, History -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- FC 27 / FC 26 Switcher -->
+        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800" role="group" aria-label="タイトル切り替え">
+          <button id="btn-ed-fc27" onclick="setEdition('FC27')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all bg-lime-300 text-slate-950 shadow">
+            FC 27 <span class="hidden sm:inline text-[10px] font-bold opacity-80">(26/27)</span>
+          </button>
+          <button id="btn-ed-fc26" onclick="setEdition('FC26')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all text-slate-400 hover:text-white">
+            FC 26 <span class="hidden sm:inline text-[10px] font-bold opacity-80">(25/26)</span>
+          </button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="toggleSound()" title="効果音 ON/OFF"
+          class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-lime-300 hover:border-slate-700 transition-colors">
+          <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- History Drawer Trigger -->
+        <button onclick="toggleHistoryModal()"
+          class="relative px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold text-slate-200 hover:border-slate-700 flex items-center gap-1.5">
+          <span>対戦履歴</span>
+          <span id="history-badge" class="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <section class="controls">
-    <div class="controls-grid">
-      <div class="control-group">
-        <label>候補チーム数（各プレイヤー）</label>
-        <div class="seg-control" id="count-control">
-          <button class="seg-btn" data-val="3" onclick="setCandidateCount(3)">3</button>
-          <button class="seg-btn active" data-val="4" onclick="setCandidateCount(4)">4</button>
-          <button class="seg-btn" data-val="5" onclick="setCandidateCount(5)">5</button>
-          <button class="seg-btn" data-val="6" onclick="setCandidateCount(6)">6</button>
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- House Rules Control Panel -->
+    <section class="rounded-2xl bg-fc-panel/90 border border-fc-border p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-5 rounded-full bg-lime-300"></span>
+          <h2 class="text-sm sm:text-base font-black tracking-wide uppercase text-white">
+            ハウスルール設定 <span class="text-xs font-normal text-slate-400 ml-1">MATCH SETTINGS</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span>対象プール:</span>
+          <span id="pool-count-label" class="font-extrabold text-lime-300">0 チーム</span>
         </div>
       </div>
 
-      <div class="control-group">
-        <label for="balance-mode">戦力バランス</label>
-        <select id="balance-mode">
-          <option value="balanced">戦力均衡（同じ星ランク帯を配分）</option>
-          <option value="random">完全ランダム（原作ハウスルール）</option>
-        </select>
-      </div>
-
-      <div class="control-group">
-        <label for="pool-filter">対象チーム範囲</label>
-        <select id="pool-filter">
-          <option value="all">全チーム（クラブ＋代表）</option>
-          <option value="clubs">クラブチームのみ</option>
-          <option value="national">代表チームのみ</option>
-          <option value="top">強豪のみ（★4.5以上）</option>
-          <option value="mid">中堅・伏兵（★3.5〜4.0）</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="toggles-row">
-      <div class="toggles-left">
-        <label class="toggle-label">
-          <input type="checkbox" id="blind-mode" checked>
-          ブラインド選択（同時公開）
-        </label>
-        <label class="toggle-label">
-          <input type="checkbox" id="no-repeat" checked>
-          使用済みチームの重複防止
-        </label>
-        <label class="toggle-label">
-          <input type="checkbox" id="sound-on" checked>
-          ホイッスル効果音
-        </label>
-      </div>
-
-      <div class="action-bar">
-        <button class="btn btn-primary" onclick="startDraw()">🎲 抽選スタート</button>
-      </div>
-    </div>
-  </section>
-
-  <div class="status-bar">
-    <div id="pool-status">登録チーム数: --</div>
-    <div class="badge-info" id="used-status">本日使用済み: 0チーム</div>
-  </div>
-
-  <main class="arena">
-    <!-- Player 1 -->
-    <section class="player-panel p1">
-      <div class="player-header">
-        <div class="player-title">
-          <span class="player-dot"></span>
-          <span>PLAYER 1 (HOME)</span>
-        </div>
-        <button class="reroll-btn" id="reroll-p1" onclick="rerollPlayer(1)" disabled>引き直し（残り2回）</button>
-      </div>
-      <div id="p1-area" class="candidates-list">
-        <div class="empty-state">「抽選スタート」を押してチームを抽選してください</div>
-      </div>
-    </section>
-
-    <!-- Player 2 -->
-    <section class="player-panel p2">
-      <div class="player-header">
-        <div class="player-title">
-          <span class="player-dot"></span>
-          <span>PLAYER 2 (AWAY)</span>
-        </div>
-        <button class="reroll-btn" id="reroll-p2" onclick="rerollPlayer(2)" disabled>引き直し（残り2回）</button>
-      </div>
-      <div id="p2-area" class="candidates-list">
-        <div class="empty-state">「抽選スタート」を押してチームを抽選してください</div>
-      </div>
-    </section>
-  </main>
-
-  <section class="history-panel">
-    <div class="history-header">
-      <h3>本日の対戦履歴</h3>
-      <button class="btn btn-secondary btn-xs" onclick="resetHistory()">履歴＆重複ロックをリセット</button>
-    </div>
-    <div id="history-list" class="history-list">
-      <div style="font-size:0.8rem; color:var(--text-muted);">まだ対戦履歴はありません。</div>
-    </div>
-  </section>
-</div>
-
-<!-- KICK OFF Overlay -->
-<div class="kickoff-overlay" id="kickoff-overlay">
-  <div class="kickoff-card">
-    <div class="kickoff-title">KICK OFF!</div>
-    <div class="kickoff-sub" id="kickoff-season-label">EA SPORTS FC 27 — RANDOM TEAMS</div>
-    <div class="matchup-box">
-      <div class="matchup-team p1" id="ko-p1"></div>
-      <div class="vs-badge">VS</div>
-      <div class="matchup-team p2" id="ko-p2"></div>
-    </div>
-    <div class="kickoff-actions">
-      <button class="btn btn-secondary" onclick="closeKickoff()">画面を閉じる</button>
-      <button class="btn btn-primary" onclick="nextMatch()">⚽ 次の試合へ（再抽選）</button>
-    </div>
-  </div>
-</div>
-
-<script>
-// ==========================================
-// チームデータベース (FC 27 / FC 26)
-// ==========================================
-const COMMON_TEAMS = [
-  // Premier League
-  { id: "liv", name: "リヴァプール", league: "プレミアリーグ", country: "イングランド", stars: 5.0, type: "club", abbr: "LIV", c1: "#c8102e", c2: "#f6eb61" },
-  { id: "mci", name: "マンチェスター・シティ", league: "プレミアリーグ", country: "イングランド", stars: 5.0, type: "club", abbr: "MCI", c1: "#6cabdd", c2: "#1c2c5b" },
-  { id: "ars", name: "アーセナル", league: "プレミアリーグ", country: "イングランド", stars: 5.0, type: "club", abbr: "ARS", c1: "#ef0107", c2: "#ffffff" },
-  { id: "che", name: "チェルシー", league: "プレミアリーグ", country: "イングランド", stars: 4.5, type: "club", abbr: "CHE", c1: "#034694", c2: "#ffffff" },
-  { id: "mun", name: "マンチェスター・U", league: "プレミアリーグ", country: "イングランド", stars: 4.5, type: "club", abbr: "MUN", c1: "#da291c", c2: "#fbe122" },
-  { id: "tot", name: "トッテナム", league: "プレミアリーグ", country: "イングランド", stars: 4.5, type: "club", abbr: "TOT", c1: "#132257", c2: "#ffffff" },
-  { id: "avl", name: "アストン・ヴィラ", league: "プレミアリーグ", country: "イングランド", stars: 4.5, type: "club", abbr: "AVL", c1: "#670e36", c2: "#95bfe5" },
-  { id: "new", name: "ニューカッスル", league: "プレミアリーグ", country: "イングランド", stars: 4.5, type: "club", abbr: "NEW", c1: "#241f20", c2: "#ffffff" },
-  { id: "bha", name: "ブライトン", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "BHA", c1: "#0057b8", c2: "#ffffff" },
-  { id: "whu", name: "ウェストハム", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "WHU", c1: "#7a263a", c2: "#1bb1e7" },
-  { id: "cry", name: "クリスタル・パレス", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "CRY", c1: "#1b458f", c2: "#c4122e" },
-  { id: "nfo", name: "ノッティンガム・フォレスト", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "NFO", c1: "#dd0000", c2: "#ffffff" },
-  { id: "ful", name: "フラム", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "FUL", c1: "#000000", c2: "#ffffff" },
-  { id: "bou", name: "ボーンマス", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "BOU", c1: "#da291c", c2: "#000000" },
-  { id: "eve", name: "エヴァートン", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "EVE", c1: "#003399", c2: "#ffffff" },
-  { id: "bre", name: "ブレントフォード", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "BRE", c1: "#e30613", c2: "#ffffff" },
-
-  // La Liga
-  { id: "rma", name: "レアル・マドリード", league: "ラ・リーガ", country: "スペイン", stars: 5.0, type: "club", abbr: "RMA", c1: "#f5f5f5", c2: "#1e3a8a", darkText: true },
-  { id: "bar", name: "FCバルセロナ", league: "ラ・リーガ", country: "スペイン", stars: 5.0, type: "club", abbr: "BAR", c1: "#004d98", c2: "#a50044" },
-  { id: "atm", name: "アトレティコ・マドリード", league: "ラ・リーガ", country: "スペイン", stars: 4.5, type: "club", abbr: "ATM", c1: "#cb3524", c2: "#272e61" },
-  { id: "ath", name: "アスレティック・ビルバオ", league: "ラ・リーガ", country: "スペイン", stars: 4.5, type: "club", abbr: "ATH", c1: "#ee2523", c2: "#ffffff" },
-  { id: "rso", name: "レアル・ソシエダ", league: "ラ・リーガ", country: "スペイン", stars: 4.0, type: "club", abbr: "RSO", c1: "#0067b1", c2: "#ffffff" },
-  { id: "vil", name: "ビジャレアル", league: "ラ・リーガ", country: "スペイン", stars: 4.0, type: "club", abbr: "VIL", c1: "#ffe667", c2: "#005187", darkText: true },
-  { id: "bet", name: "レアル・ベティス", league: "ラ・リーガ", country: "スペイン", stars: 4.0, type: "club", abbr: "BET", c1: "#0bb363", c2: "#ffffff" },
-  { id: "sev", name: "セビージャ", league: "ラ・リーガ", country: "スペイン", stars: 4.0, type: "club", abbr: "SEV", c1: "#d4002a", c2: "#ffffff" },
-  { id: "val", name: "バレンシア", league: "ラ・リーガ", country: "スペイン", stars: 4.0, type: "club", abbr: "VAL", c1: "#ff7900", c2: "#000000" },
-  { id: "gir", name: "ジローナ", league: "ラ・リーガ", country: "スペイン", stars: 4.0, type: "club", abbr: "GIR", c1: "#cd2534", c2: "#ffffff" },
-
-  // Bundesliga
-  { id: "bay", name: "バイエルン・ミュンヘン", league: "ブンデスリーガ", country: "ドイツ", stars: 5.0, type: "club", abbr: "BAY", c1: "#dc052d", c2: "#0066b2" },
-  { id: "b04", name: "バイヤー・レバークーゼン", league: "ブンデスリーガ", country: "ドイツ", stars: 4.5, type: "club", abbr: "B04", c1: "#e32221", c2: "#000000" },
-  { id: "bvb", name: "ボルシア・ドルトムント", league: "ブンデスリーガ", country: "ドイツ", stars: 4.5, type: "club", abbr: "BVB", c1: "#fde100", c2: "#000000", darkText: true },
-  { id: "rbl", name: "RBライプツィヒ", league: "ブンデスリーガ", country: "ドイツ", stars: 4.5, type: "club", abbr: "RBL", c1: "#dd0741", c2: "#ffffff" },
-  { id: "sge", name: "アイントラハト・フランクフルト", league: "ブンデスリーガ", country: "ドイツ", stars: 4.0, type: "club", abbr: "SGE", c1: "#e1000f", c2: "#000000" },
-  { id: "vfb", name: "VfBシュトゥットガルト", league: "ブンデスリーガ", country: "ドイツ", stars: 4.0, type: "club", abbr: "VFB", c1: "#e32219", c2: "#ffffff" },
-  { id: "scf", name: "SCフライブルク", league: "ブンデスリーガ", country: "ドイツ", stars: 4.0, type: "club", abbr: "SCF", c1: "#111111", c2: "#e30613" },
-  { id: "wob", name: "VfLヴォルフスブルク", league: "ブンデスリーガ", country: "ドイツ", stars: 4.0, type: "club", abbr: "WOB", c1: "#65b32e", c2: "#ffffff" },
-  { id: "bmg", name: "ボルシアMG", league: "ブンデスリーガ", country: "ドイツ", stars: 4.0, type: "club", abbr: "BMG", c1: "#000000", c2: "#ffffff" },
-
-  // Serie A
-  { id: "int", name: "インテル (Lombardia FC)", league: "セリエA", country: "イタリア", stars: 5.0, type: "club", abbr: "INT", c1: "#010e80", c2: "#000000" },
-  { id: "acm", name: "ACミラン (Milano FC)", league: "セリエA", country: "イタリア", stars: 4.5, type: "club", abbr: "ACM", c1: "#fb090b", c2: "#000000" },
-  { id: "juv", name: "ユヴェントス", league: "セリエA", country: "イタリア", stars: 4.5, type: "club", abbr: "JUV", c1: "#111111", c2: "#ffffff" },
-  { id: "nap", name: "ナポリ", league: "セリエA", country: "イタリア", stars: 4.5, type: "club", abbr: "NAP", c1: "#12a0d7", c2: "#ffffff" },
-  { id: "ata", name: "アタランタ (Bergamo)", league: "セリエA", country: "イタリア", stars: 4.5, type: "club", abbr: "ATA", c1: "#1e71b8", c2: "#000000" },
-  { id: "rom", name: "ASローマ", league: "セリエA", country: "イタリア", stars: 4.0, type: "club", abbr: "ROM", c1: "#8e1f2f", c2: "#f0bc42" },
-  { id: "laz", name: "ラツィオ (Latium)", league: "セリエA", country: "イタリア", stars: 4.0, type: "club", abbr: "LAZ", c1: "#87d8f7", c2: "#ffffff", darkText: true },
-  { id: "fio", name: "フィオレンティーナ", league: "セリエA", country: "イタリア", stars: 4.0, type: "club", abbr: "FIO", c1: "#482e92", c2: "#ffffff" },
-  { id: "bol", name: "ボローニャ", league: "セリエA", country: "イタリア", stars: 4.0, type: "club", abbr: "BOL", c1: "#9f1932", c2: "#1a2f48" },
-
-  // Ligue 1
-  { id: "psg", name: "パリ・サンジェルマン", league: "リーグ・アン", country: "フランス", stars: 5.0, type: "club", abbr: "PSG", c1: "#004170", c2: "#da291c" },
-  { id: "om", name: "マルセイユ", league: "リーグ・アン", country: "フランス", stars: 4.5, type: "club", abbr: "OM", c1: "#2faee0", c2: "#ffffff" },
-  { id: "asm", name: "ASモナコ", league: "リーグ・アン", country: "フランス", stars: 4.5, type: "club", abbr: "ASM", c1: "#e51b22", c2: "#ffffff" },
-  { id: "los", name: "リール", league: "リーグ・アン", country: "フランス", stars: 4.0, type: "club", abbr: "LIL", c1: "#e01e13", c2: "#242c4c" },
-  { id: "ol", name: "リヨン", league: "リーグ・アン", country: "フランス", stars: 4.0, type: "club", abbr: "OL", c1: "#14387f", c2: "#da001a" },
-  { id: "nic", name: "ニース", league: "リーグ・アン", country: "フランス", stars: 4.0, type: "club", abbr: "NIC", c1: "#cc0000", c2: "#000000" },
-  { id: "len", name: "RCランス", league: "リーグ・アン", country: "フランス", stars: 4.0, type: "club", abbr: "LEN", c1: "#ec1c24", c2: "#fff200" },
-
-  // Rest of Europe & World
-  { id: "ben", name: "ベンフィカ", league: "リーガ・ポルトガル", country: "ポルトガル", stars: 4.5, type: "club", abbr: "SLB", c1: "#e83030", c2: "#ffffff" },
-  { id: "scp", name: "スポルティングCP", league: "リーガ・ポルトガル", country: "ポルトガル", stars: 4.5, type: "club", abbr: "SCP", c1: "#008057", c2: "#ffffff" },
-  { id: "por", name: "FCポルト", league: "リーガ・ポルトガル", country: "ポルトガル", stars: 4.0, type: "club", abbr: "POR", c1: "#00428c", c2: "#ffffff" },
-  { id: "psv", name: "PSVアイントホーフェン", league: "エールディヴィジ", country: "オランダ", stars: 4.0, type: "club", abbr: "PSV", c1: "#ed1c24", c2: "#ffffff" },
-  { id: "fey", name: "フェイエノールト", league: "エールディヴィジ", country: "オランダ", stars: 4.0, type: "club", abbr: "FEY", c1: "#ee1c25", c2: "#000000" },
-  { id: "aja", name: "アヤックス", league: "エールディヴィジ", country: "オランダ", stars: 4.0, type: "club", abbr: "AJA", c1: "#d2122e", c2: "#ffffff" },
-  { id: "gal", name: "ガラタサライ", league: "スュペル・リグ", country: "トルコ", stars: 4.0, type: "club", abbr: "GAL", c1: "#a90432", c2: "#fdb912" },
-  { id: "fen", name: "フェネルバフチェ", league: "スュペル・リグ", country: "トルコ", stars: 4.0, type: "club", abbr: "FEN", c1: "#002d72", c2: "#ffed00" },
-  { id: "cel", name: "セルティック", league: "スコティッシュPL", country: "スコットランド", stars: 4.0, type: "club", abbr: "CEL", c1: "#018749", c2: "#ffffff" },
-  { id: "ran", name: "レンジャーズ", league: "スコティッシュPL", country: "スコットランド", stars: 3.5, type: "club", abbr: "RAN", c1: "#1b458f", c2: "#ffffff" },
-  { id: "hil", name: "アル・ヒラル", league: "サウジ・プロリーグ", country: "サウジアラビア", stars: 4.0, type: "club", abbr: "HIL", c1: "#0047ab", c2: "#ffffff" },
-  { id: "nas", name: "アル・ナスル", league: "サウジ・プロリーグ", country: "サウジアラビア", stars: 4.0, type: "club", abbr: "NAS", c1: "#ffdd00", c2: "#003399", darkText: true },
-  { id: "itt", name: "アル・イテハド", league: "サウジ・プロリーグ", country: "サウジアラビア", stars: 4.0, type: "club", abbr: "ITT", c1: "#f5c400", c2: "#000000", darkText: true },
-  { id: "mia", name: "インテル・マイアミ", league: "MLS", country: "アメリカ", stars: 4.0, type: "club", abbr: "MIA", c1: "#f7b5cd", c2: "#231f20", darkText: true },
-  { id: "laf", name: "LAFC", league: "MLS", country: "アメリカ", stars: 3.5, type: "club", abbr: "LAF", c1: "#000000", c2: "#c39e6d" },
-  { id: "riv", name: "リーベル・プレート", league: "リーガ・プロフェシオナル", country: "アルゼンチン", stars: 4.0, type: "club", abbr: "RIV", c1: "#ffffff", c2: "#e30613", darkText: true },
-  { id: "boc", name: "ボカ・ジュニアーズ", league: "リーガ・プロフェシオナル", country: "アルゼンチン", stars: 4.0, type: "club", abbr: "BOC", c1: "#003399", c2: "#ffcc00" },
-
-  // National Teams
-  { id: "nt_fra", name: "フランス代表", league: "ナショナルチーム", country: "国際", stars: 5.0, type: "national", abbr: "FRA", c1: "#002395", c2: "#ed2939" },
-  { id: "nt_esp", name: "スペイン代表", league: "ナショナルチーム", country: "国際", stars: 5.0, type: "national", abbr: "ESP", c1: "#aa151b", c2: "#f1bf00" },
-  { id: "nt_arg", name: "アルゼンチン代表", league: "ナショナルチーム", country: "国際", stars: 5.0, type: "national", abbr: "ARG", c1: "#75aadb", c2: "#ffffff", darkText: true },
-  { id: "nt_eng", name: "イングランド代表", league: "ナショナルチーム", country: "国際", stars: 5.0, type: "national", abbr: "ENG", c1: "#ffffff", c2: "#cf081f", darkText: true },
-  { id: "nt_ger", name: "ドイツ代表", league: "ナショナルチーム", country: "国際", stars: 4.5, type: "national", abbr: "GER", c1: "#111111", c2: "#dd0000" },
-  { id: "nt_por", name: "ポルトガル代表", league: "ナショナルチーム", country: "国際", stars: 4.5, type: "national", abbr: "POR", c1: "#006600", c2: "#ff0000" },
-  { id: "nt_ned", name: "オランダ代表", league: "ナショナルチーム", country: "国際", stars: 4.5, type: "national", abbr: "NED", c1: "#ff6600", c2: "#ffffff" },
-  { id: "nt_ita", name: "イタリア代表", league: "ナショナルチーム", country: "国際", stars: 4.5, type: "national", abbr: "ITA", c1: "#0064aa", c2: "#ffffff" },
-  { id: "nt_bel", name: "ベルギー代表", league: "ナショナルチーム", country: "国際", stars: 4.5, type: "national", abbr: "BEL", c1: "#e30613", c2: "#000000" },
-  { id: "nt_cro", name: "クロアチア代表", league: "ナショナルチーム", country: "国際", stars: 4.0, type: "national", abbr: "CRO", c1: "#ff0000", c2: "#ffffff" },
-  { id: "nt_mar", name: "モロッコ代表", league: "ナショナルチーム", country: "国際", stars: 4.0, type: "national", abbr: "MAR", c1: "#c1272d", c2: "#006233" },
-  { id: "nt_usa", name: "アメリカ代表", league: "ナショナルチーム", country: "国際", stars: 4.0, type: "national", abbr: "USA", c1: "#002868", c2: "#bf0a30" },
-  { id: "nt_mex", name: "メキシコ代表", league: "ナショナルチーム", country: "国際", stars: 4.0, type: "national", abbr: "MEX", c1: "#006847", c2: "#ce1126" },
-  { id: "nt_den", name: "デンマーク代表", league: "ナショナルチーム", country: "国際", stars: 4.0, type: "national", abbr: "DEN", c1: "#c60c30", c2: "#ffffff" },
-  { id: "nt_nor", name: "ノルウェー代表", league: "ナショナルチーム", country: "国際", stars: 4.0, type: "national", abbr: "NOR", c1: "#ba0c2f", c2: "#00205b" }
-];
-
-// FC 27 (26/27シーズン) 固有・昇格・復活チーム
-const FC27_EXTRA = [
-  { id: "cov", name: "コヴェントリー・シティ", league: "プレミアリーグ (昇格)", country: "イングランド", stars: 3.5, type: "club", abbr: "COV", c1: "#7ec8e3", c2: "#1d3557", darkText: true },
-  { id: "ips27", name: "イプスウィッチ・タウン", league: "プレミアリーグ (昇格)", country: "イングランド", stars: 3.5, type: "club", abbr: "IPS", c1: "#0044a9", c2: "#ffffff" },
-  { id: "sun27", name: "サンダーランド", league: "プレミアリーグ", country: "イングランド", stars: 3.5, type: "club", abbr: "SUN", c1: "#eb172b", c2: "#ffffff" },
-  { id: "lee27", name: "リーズ・ユナイテッド", league: "プレミアリーグ", country: "イングランド", stars: 4.0, type: "club", abbr: "LEE", c1: "#ffffff", c2: "#1d428a", darkText: true },
-  // Liga MX 復活枠
-  { id: "ame", name: "クラブ・アメリカ", league: "リーガMX (復活)", country: "メキシコ", stars: 4.0, type: "club", abbr: "AME", c1: "#ffdd00", c2: "#002d62", darkText: true },
-  { id: "tig", name: "ティグレスUANL", league: "リーガMX (復活)", country: "メキシコ", stars: 4.0, type: "club", abbr: "TIG", c1: "#f9b200", c2: "#003594", darkText: true },
-  { id: "mty", name: "モンテレイ", league: "リーガMX (復活)", country: "メキシコ", stars: 4.0, type: "club", abbr: "MTY", c1: "#0a2240", c2: "#ffffff" },
-  { id: "chi", name: "チーバス・グアダラハラ", league: "リーガMX (復活)", country: "メキシコ", stars: 3.5, type: "club", abbr: "GDL", c1: "#c8102e", c2: "#002f6c" },
-  { id: "caz", name: "クルス・アスル", league: "リーガMX (復活)", country: "メキシコ", stars: 3.5, type: "club", abbr: "CAZ", c1: "#0055a5", c2: "#e30613" },
-  { id: "pum", name: "プーマスUNAM", league: "リーガMX (復活)", country: "メキシコ", stars: 3.5, type: "club", abbr: "PUM", c1: "#002b5c", c2: "#c59b27" }
-];
-
-// FC 26 (25/26シーズン) 固有チーム
-const FC26_EXTRA = [
-  { id: "lee26", name: "リーズ・ユナイテッド", league: "プレミアリーグ", country: "イングランド", stars: 3.5, type: "club", abbr: "LEE", c1: "#ffffff", c2: "#1d428a", darkText: true },
-  { id: "bur26", name: "バーンリー", league: "プレミアリーグ", country: "イングランド", stars: 3.5, type: "club", abbr: "BUR", c1: "#6c1d45", c2: "#99d6ea" },
-  { id: "sun26", name: "サンダーランド", league: "プレミアリーグ", country: "イングランド", stars: 3.5, type: "club", abbr: "SUN", c1: "#eb172b", c2: "#ffffff" },
-  { id: "wol26", name: "ウルヴァーハンプトン", league: "プレミアリーグ", country: "イングランド", stars: 3.5, type: "club", abbr: "WOL", c1: "#fdb913", c2: "#231f20", darkText: true }
-];
-
-// ==========================================
-// アプリ状態管理
-// ==========================================
-const MAX_REROLLS = 2;
-
-let state = {
-  season: "fc27",
-  candidateCount: 4,
-  p1Candidates: [],
-  p2Candidates: [],
-  p1Selected: null,
-  p2Selected: null,
-  p1RerollsLeft: MAX_REROLLS,
-  p2RerollsLeft: MAX_REROLLS,
-  usedTeamIds: new Set(),
-  history: [],
-  hasDrawn: false,
-  revealed: false
-};
-
-// ==========================================
-// ユーティリティ
-// ==========================================
-function getTeamPool() {
-  const base = state.season === "fc27"
-    ? [...COMMON_TEAMS, ...FC27_EXTRA]
-    : [...COMMON_TEAMS, ...FC26_EXTRA];
-
-  const filter = document.getElementById("pool-filter").value;
-  return base.filter(t => {
-    if (filter === "clubs") return t.type === "club";
-    if (filter === "national") return t.type === "national";
-    if (filter === "top") return t.stars >= 4.5;
-    if (filter === "mid") return t.stars >= 3.5 && t.stars <= 4.0;
-    return true;
-  });
-}
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function formatStars(stars) {
-  const full = Math.floor(stars);
-  const half = stars % 1 !== 0;
-  return "★".repeat(full) + (half ? "½" : "") + ` (${stars.toFixed(1)})`;
-}
-
-function updateStatus() {
-  const pool = getTeamPool();
-  document.getElementById("pool-status").textContent =
-    `対象プール: ${pool.length}チーム (${state.season.toUpperCase()})`;
-  document.getElementById("used-status").textContent =
-    `本日使用済み: ${state.usedTeamIds.size}チーム`;
-}
-
-function updateRerollButtons() {
-  [1, 2].forEach(p => {
-    const btn = document.getElementById(`reroll-p${p}`);
-    const left = p === 1 ? state.p1RerollsLeft : state.p2RerollsLeft;
-    const locked = (p === 1 ? state.p1Selected : state.p2Selected) !== null;
-    if (left > 0) {
-      btn.textContent = `引き直し（残り${left}回）`;
-      btn.disabled = !state.hasDrawn || locked || state.revealed;
-    } else {
-      btn.textContent = `引き直し不可（0回）`;
-      btn.disabled = true;
-    }
-  });
-}
-
-// Web Audio API レフェリーホイッスル音（完全オフライン）
-function playWhistle() {
-  if (!document.getElementById("sound-on").checked) return;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-
-    const osc = ctx.createOscillator();
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    const gain = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(2850, now);
-    osc.frequency.exponentialRampToValueAtTime(3050, now + 0.08);
-    osc.frequency.setValueAtTime(2950, now + 0.35);
-
-    // ホイッスルのコルク球の震えをLFOで再現
-    lfo.type = "sine";
-    lfo.frequency.setValueAtTime(32, now);
-    lfoGain.gain.setValueAtTime(95, now);
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc.frequency);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
-    gain.gain.setValueAtTime(0.22, now + 0.32);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    lfo.start(now);
-    osc.stop(now + 0.5);
-    lfo.stop(now + 0.5);
-  } catch (e) {
-    // Audio playback blocked or unsupported
-  }
-}
-
-// ==========================================
-// コントロール操作
-// ==========================================
-function setSeason(season) {
-  state.season = season;
-  document.getElementById("btn-fc27").classList.toggle("active", season === "fc27");
-  document.getElementById("btn-fc26").classList.toggle("active", season === "fc26");
-  updateStatus();
-}
-
-function setCandidateCount(count) {
-  state.candidateCount = count;
-  document.querySelectorAll("#count-control .seg-btn").forEach(btn => {
-    btn.classList.toggle("active", Number(btn.dataset.val) === count);
-  });
-}
-
-document.getElementById("pool-filter").addEventListener("change", updateStatus);
-
-// ==========================================
-// 抽選ロジック
-// ==========================================
-function getAvailablePool(excludeIds = new Set()) {
-  const noRepeat = document.getElementById("no-repeat").checked;
-  let pool = getTeamPool().filter(t => !excludeIds.has(t.id));
-  if (noRepeat) {
-    const unused = pool.filter(t => !state.usedTeamIds.has(t.id));
-    if (unused.length >= state.candidateCount * 2) {
-      return unused;
-    }
-    // 残りが足りなくなったら自動でプール全体から補充
-    return pool;
-  }
-  return pool;
-}
-
-function drawBalancedPair(pool, count) {
-  // 星ランク帯ごとにグループ化し、同じ星ランク構成をP1/P2に配分
-  const byStar = {};
-  pool.forEach(t => {
-    const key = t.stars.toFixed(1);
-    if (!byStar[key]) byStar[key] = [];
-    byStar[key].push(t);
-  });
-
-  Object.keys(byStar).forEach(k => { byStar[k] = shuffle(byStar[k]); });
-
-  const p1 = [];
-  const p2 = [];
-  const starKeys = Object.keys(byStar);
-
-  let safety = 0;
-  while (p1.length < count && safety < 200) {
-    safety++;
-    const eligibleKeys = starKeys.filter(k => byStar[k].length >= 2);
-    if (eligibleKeys.length === 0) break;
-    const chosenKey = eligibleKeys[Math.floor(Math.random() * eligibleKeys.length)];
-    p1.push(byStar[chosenKey].pop());
-    p2.push(byStar[chosenKey].pop());
-  }
-
-  // 万一ペアが足りない分は残りから補充
-  const pickedIds = new Set([...p1, ...p2].map(t => t.id));
-  const rest = shuffle(pool.filter(t => !pickedIds.has(t.id)));
-  while (p1.length < count && rest.length > 0) p1.push(rest.pop());
-  while (p2.length < count && rest.length > 0) p2.push(rest.pop());
-
-  return [shuffle(p1), shuffle(p2)];
-}
-
-function startDraw() {
-  const pool = getAvailablePool();
-  const count = state.candidateCount;
-  if (pool.length < count * 2) {
-    alert("選択中のフィルター条件では候補チーム数が足りません。対象チーム範囲を広げてください。");
-    return;
-  }
-
-  const balanceMode = document.getElementById("balance-mode").value;
-  let p1 = [], p2 = [];
-
-  if (balanceMode === "balanced") {
-    [p1, p2] = drawBalancedPair(pool, count);
-  } else {
-    const shuffled = shuffle(pool);
-    p1 = shuffled.slice(0, count);
-    p2 = shuffled.slice(count, count * 2);
-  }
-
-  state.p1Candidates = p1;
-  state.p2Candidates = p2;
-  state.p1Selected = null;
-  state.p2Selected = null;
-  state.p1RerollsLeft = MAX_REROLLS;
-  state.p2RerollsLeft = MAX_REROLLS;
-  state.hasDrawn = true;
-  state.revealed = false;
-
-  renderArena();
-  updateRerollButtons();
-  updateStatus();
-}
-
-function rerollPlayer(playerNum) {
-  const left = playerNum === 1 ? state.p1RerollsLeft : state.p2RerollsLeft;
-  if (left <= 0 || !state.hasDrawn || state.revealed) return;
-
-  const otherCandidates = playerNum === 1 ? state.p2Candidates : state.p1Candidates;
-  const currentCandidates = playerNum === 1 ? state.p1Candidates : state.p2Candidates;
-
-  const excludeIds = new Set([
-    ...otherCandidates.map(t => t.id),
-    ...currentCandidates.map(t => t.id)
-  ]);
-
-  let pool = getAvailablePool(excludeIds);
-  const count = state.candidateCount;
-
-  // 除外しすぎて足りない場合は相手候補だけ除外して再取得
-  if (pool.length < count) {
-    const minExclude = new Set(otherCandidates.map(t => t.id));
-    pool = getAvailablePool(minExclude);
-  }
-
-  const balanceMode = document.getElementById("balance-mode").value;
-  let newCandidates = [];
-
-  if (balanceMode === "balanced") {
-    // 相手の星ランク構成にできるだけ合わせる
-    const remaining = shuffle(pool);
-    otherCandidates.forEach(opp => {
-      const idx = remaining.findIndex(t => t.stars === opp.stars);
-      if (idx !== -1) {
-        newCandidates.push(remaining.splice(idx, 1)[0]);
-      }
-    });
-    while (newCandidates.length < count && remaining.length > 0) {
-      newCandidates.push(remaining.pop());
-    }
-    newCandidates = shuffle(newCandidates);
-  } else {
-    newCandidates = shuffle(pool).slice(0, count);
-  }
-
-  if (playerNum === 1) {
-    state.p1Candidates = newCandidates;
-    state.p1Selected = null;
-    state.p1RerollsLeft--;
-  } else {
-    state.p2Candidates = newCandidates;
-    state.p2Selected = null;
-    state.p2RerollsLeft--;
-  }
-
-  renderArena();
-  updateRerollButtons();
-}
-
-function selectTeam(playerNum, teamId) {
-  if (!state.hasDrawn || state.revealed) return;
-  const list = playerNum === 1 ? state.p1Candidates : state.p2Candidates;
-  const team = list.find(t => t.id === teamId);
-  if (!team) return;
-
-  if (playerNum === 1) {
-    state.p1Selected = team;
-  } else {
-    state.p2Selected = team;
-  }
-
-  renderArena();
-  updateRerollButtons();
-
-  // 両者確定で KICK OFF!
-  if (state.p1Selected && state.p2Selected) {
-    revealMatchup();
-  }
-}
-
-function revealMatchup() {
-  state.revealed = true;
-  state.usedTeamIds.add(state.p1Selected.id);
-  state.usedTeamIds.add(state.p2Selected.id);
-
-  const now = new Date();
-  const timeStr = now.toTimeString().slice(0, 5);
-  state.history.unshift({
-    time: timeStr,
-    season: state.season.toUpperCase(),
-    p1: state.p1Selected,
-    p2: state.p2Selected
-  });
-
-  renderArena();
-  updateRerollButtons();
-  updateStatus();
-  renderHistory();
-
-  // KICK OFF バナー表示＆ホイッスル音
-  playWhistle();
-  document.getElementById("kickoff-season-label").textContent =
-    `EA SPORTS ${state.season.toUpperCase()} — RANDOM TEAMS`;
-
-  document.getElementById("ko-p1").innerHTML = renderKickoffTeam(state.p1Selected, "PLAYER 1");
-  document.getElementById("ko-p2").innerHTML = renderKickoffTeam(state.p2Selected, "PLAYER 2");
-  document.getElementById("kickoff-overlay").classList.add("show");
-}
-
-function renderKickoffTeam(team, label) {
-  const textColor = team.darkText ? "#0f172a" : "#ffffff";
-  return `
-    <div style="font-size:0.75rem; font-weight:800; color:var(--text-muted);">${label}</div>
-    <div class="crest matchup-crest" style="background:linear-gradient(135deg, ${team.c1}, ${team.c2}); color:${textColor};">${team.abbr}</div>
-    <div style="font-size:1.1rem; font-weight:900;">${team.name}</div>
-    <div style="font-size:0.78rem; color:var(--text-muted);">${team.league}</div>
-    <div class="team-stars">${formatStars(team.stars)}</div>
-  `;
-}
-
-function closeKickoff() {
-  document.getElementById("kickoff-overlay").classList.remove("show");
-}
-
-function nextMatch() {
-  closeKickoff();
-  startDraw();
-}
-
-function resetHistory() {
-  state.usedTeamIds.clear();
-  state.history = [];
-  updateStatus();
-  renderHistory();
-}
-
-// ==========================================
-// 画面描画
-// ==========================================
-function renderPlayerArea(playerNum) {
-  const container = document.getElementById(`p${playerNum}-area`);
-  const candidates = playerNum === 1 ? state.p1Candidates : state.p2Candidates;
-  const selected = playerNum === 1 ? state.p1Selected : state.p2Selected;
-  const blindMode = document.getElementById("blind-mode").checked;
-
-  if (!state.hasDrawn) {
-    container.innerHTML = `<div class="empty-state">「抽選スタート」を押してチームを抽選してください</div>`;
-    return;
-  }
-
-  // ブラインド選択で確定済み＆まだ両者揃っていない場合は伏せる
-  if (blindMode && selected && !state.revealed) {
-    container.innerHTML = `
-      <div class="blind-notice">
-        🔒 チーム選択完了！<br>
-        <span style="font-size:0.8rem; font-weight:500; opacity:0.85;">相手の選択完了を待っています...</span>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = candidates.map(t => {
-    const isSelected = selected && selected.id === t.id;
-    const textColor = t.darkText ? "#0f172a" : "#ffffff";
-    return `
-      <div class="team-card ${isSelected ? "selected" : ""}" onclick="selectTeam(${playerNum}, '${t.id}')">
-        <div class="crest" style="background:linear-gradient(135deg, ${t.c1}, ${t.c2}); color:${textColor};">
-          ${t.abbr}
-        </div>
-        <div class="team-info">
-          <div class="team-name">${t.name}</div>
-          <div class="team-meta">
-            <span>${t.league}</span>
-            <span class="team-stars">${formatStars(t.stars)}</span>
+      <!-- Settings Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. Choices per Player (3-6) -->
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800/90">
+          <label class="block text-xs font-bold text-slate-400 mb-2">
+            1人あたりの候補数 <span class="text-[10px] text-lime-300">(原作仕様: 3〜6)</span>
+          </label>
+          <div class="grid grid-cols-4 gap-1.5" id="choice-count-group">
+            <button type="button" data-count="3" onclick="setChoiceCount(3)"
+              class="choice-btn py-2 rounded-lg text-sm font-black bg-slate-800 text-slate-300 hover:bg-slate-700 transition">3</button>
+            <button type="button" data-count="4" onclick="setChoiceCount(4)"
+              class="choice-btn py-2 rounded-lg text-sm font-black bg-lime-300 text-slate-950 shadow transition">4</button>
+            <button type="button" data-count="5" onclick="setChoiceCount(5)"
+              class="choice-btn py-2 rounded-lg text-sm font-black bg-slate-800 text-slate-300 hover:bg-slate-700 transition">5</button>
+            <button type="button" data-count="6" onclick="setChoiceCount(6)"
+              class="choice-btn py-2 rounded-lg text-sm font-black bg-slate-800 text-slate-300 hover:bg-slate-700 transition">6</button>
           </div>
         </div>
-        <span class="select-pill">決定</span>
+
+        <!-- 2. Team Pool Filter -->
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800/90">
+          <label for="pool-filter" class="block text-xs font-bold text-slate-400 mb-2">
+            抽選対象カテゴリー
+          </label>
+          <select id="pool-filter" onchange="updatePoolInfo()"
+            class="w-full rounded-lg bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-bold px-3 py-2 focus:outline-none focus:border-lime-300">
+            <option value="all">全収録チーム（クラブ＋代表）</option>
+            <option value="clubs">クラブチームのみ</option>
+            <option value="top5">欧州5大リーグのみ</option>
+            <option value="national">代表チームのみ（W杯仕様）</option>
+          </select>
+        </div>
+
+        <!-- 3. Star Rating & Balance Mode -->
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800/90">
+          <label for="balance-mode" class="block text-xs font-bold text-slate-400 mb-2">
+            戦力バランス / 星ランク制限
+          </label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="balance-mode"
+              class="rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold px-2 py-2 focus:outline-none focus:border-lime-300">
+              <option value="classic">完全ランダム</option>
+              <option value="balanced">戦力均衡モード</option>
+            </select>
+            <select id="star-filter" onchange="updatePoolInfo()"
+              class="rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold px-2 py-2 focus:outline-none focus:border-lime-300">
+              <option value="all">★ すべて</option>
+              <option value="4.5plus">★4.5以上 (強豪)</option>
+              <option value="3.5to4.5">★3.5〜4.5 (中堅)</option>
+              <option value="3.5under">★3.5以下 (波乱)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Extra House Rule Toggles -->
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800/90 flex flex-col justify-between gap-2">
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-xs font-bold text-slate-300">女子チームを含める</span>
+            <input type="checkbox" id="toggle-women" checked onchange="updatePoolInfo()" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-lime-400 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-slate-950 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-xs font-bold text-slate-300">ブラインド選択（秘密決定）</span>
+            <input type="checkbox" id="toggle-blind" onchange="renderDraftBoards()" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-cyan-400 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-slate-950 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-xs font-bold text-slate-300">重複なし（P1/P2＆連続）</span>
+            <input type="checkbox" id="toggle-nodup" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-lime-400 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-slate-950 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
       </div>
-    `;
-  }).join("");
-}
 
-function renderArena() {
-  renderPlayerArea(1);
-  renderPlayerArea(2);
-}
+      <!-- Primary Draw Action Bar -->
+      <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span id="edition-note" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+            FC 27 ロスター適用中（Liga MX復活・26/27昇降格反映）
+          </span>
+          <button id="btn-reset-used" onclick="resetUsedPool()" class="hidden text-cyan-300 hover:underline font-bold">
+            使用済みリセット (<span id="used-count">0</span>)
+          </button>
+        </div>
 
-function renderHistory() {
-  const el = document.getElementById("history-list");
-  if (state.history.length === 0) {
-    el.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted);">まだ対戦履歴はありません。</div>`;
-    return;
-  }
-  el.innerHTML = state.history.map((h, i) => `
-    <div class="history-item">
-      <span><strong>#${state.history.length - i}</strong> [${h.season}] ${h.p1.name} (${h.p1.stars.toFixed(1)}) vs ${h.p2.name} (${h.p2.stars.toFixed(1)})</span>
-      <span style="color:var(--text-muted);">${h.time}</span>
+        <button id="btn-draw" onclick="startDraw()"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-lime-300 via-lime-400 to-emerald-400 hover:from-lime-200 hover:to-emerald-300 text-slate-950 font-black text-base sm:text-lg tracking-wider uppercase shadow-lg shadow-lime-400/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 glow-lime">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>抽選スタート / DRAW TEAMS</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- KICK OFF! Final Matchup Banner (Shown when both P1 and P2 have picked a team) -->
+    <section id="kickoff-banner" class="hidden rounded-2xl bg-gradient-to-r from-slate-900 via-[#121d33] to-slate-900 border-2 border-lime-300/80 p-4 sm:p-6 shadow-2xl shadow-lime-400/10 animate-card-in">
+      <div class="flex flex-col items-center text-center mb-4">
+        <span class="fc-slant bg-lime-300 text-slate-950 font-black italic text-xs sm:text-sm px-4 py-1 tracking-widest uppercase">
+          MATCHUP CONFIRMED • KICK OFF!
+        </span>
+        <p class="text-xs text-slate-400 mt-1.5">ゲーム本体の「キックオフ」画面で以下の2チームを選択して対戦開始！</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+        <!-- P1 Final Team -->
+        <div id="kickoff-p1-card" class="md:col-span-5 rounded-xl bg-slate-950/80 border border-cyan-400/50 p-4 flex items-center gap-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- VS & Stat Diff -->
+        <div class="md:col-span-1 flex flex-col items-center justify-center py-1">
+          <span class="text-2xl sm:text-3xl font-black italic text-lime-300 tracking-tighter">VS</span>
+          <span id="kickoff-ovr-diff" class="mt-1 text-[11px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-slate-300 whitespace-nowrap">
+            OVR差 0
+          </span>
+        </div>
+
+        <!-- P2 Final Team -->
+        <div id="kickoff-p2-card" class="md:col-span-5 rounded-xl bg-slate-950/80 border border-rose-400/50 p-4 flex items-center gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Detailed OVR/ATK/MID/DEF Comparison Bars -->
+      <div id="kickoff-comparison" class="mt-4 pt-4 border-t border-slate-800/90 max-w-2xl mx-auto space-y-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <button onclick="confirmAndNextMatch()"
+          class="px-6 py-2.5 rounded-xl bg-lime-300 hover:bg-lime-200 text-slate-950 font-black text-sm tracking-wide transition flex items-center gap-2 shadow-md">
+          <span>結果を履歴に保存して次の試合へ</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+        <button onclick="clearSelections()"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs sm:text-sm transition">
+          選択をやり直す
+        </button>
+      </div>
+    </section>
+
+    <!-- Draft Arena: Player 1 vs Player 2 -->
+    <section id="draft-arena" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- PLAYER 1 BOARD -->
+      <div class="rounded-2xl bg-fc-panel border border-slate-800 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-gradient-to-r from-cyan-500/20 via-slate-900 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm tracking-wider">P1</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-white">PLAYER 1 候補チーム</h3>
+              <p id="p1-status-text" class="text-[11px] text-cyan-300 font-medium">抽選ボタンを押してください</p>
+            </div>
+          </div>
+          <button id="btn-reroll-p1" onclick="rerollPlayer(1)" disabled
+            class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none border border-slate-700 text-xs font-bold text-cyan-300 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="reroll-p1-label">引き直し（残り2回）</span>
+          </button>
+        </div>
+
+        <div id="p1-cards-container" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 content-start">
+          <!-- Placeholder before first draw -->
+          <div class="col-span-full py-12 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+            <p class="text-sm font-bold">「抽選スタート」でP1の候補が表示されます</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAYER 2 BOARD -->
+      <div class="rounded-2xl bg-fc-panel border border-slate-800 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-gradient-to-r from-rose-500/20 via-slate-900 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-black text-xs sm:text-sm tracking-wider">P2</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-white">PLAYER 2 候補チーム</h3>
+              <p id="p2-status-text" class="text-[11px] text-rose-300 font-medium">抽選ボタンを押してください</p>
+            </div>
+          </div>
+          <button id="btn-reroll-p2" onclick="rerollPlayer(2)" disabled
+            class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none border border-slate-700 text-xs font-bold text-rose-300 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="reroll-p2-label">引き直し（残り2回）</span>
+          </button>
+        </div>
+
+        <div id="p2-cards-container" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 content-start">
+          <!-- Placeholder before first draw -->
+          <div class="col-span-full py-12 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+            <p class="text-sm font-bold">「抽選スタート」でP2の候補が表示されます</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Guide / Nostalgia Note -->
+    <footer class="rounded-2xl bg-slate-900/50 border border-slate-800/80 p-4 text-xs text-slate-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+      <div>
+        <span class="font-bold text-slate-200">💡 遊び方ヒント：</span>
+        ブラインド選択をONにすると、お互いの画面をタップして秘密裏にチームを確定でき、2人とも選び終わった瞬間に「KICK OFF!」バナーで同時公開されます。
+      </div>
+      <div class="text-[11px] text-slate-500 shrink-0">
+        収録データ: FC 27 (26/27) & FC 26 (25/26) 270+チーム
+      </div>
+    </footer>
+  </main>
+
+  <!-- Toast / Message Box (No alert() used anywhere) -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div id="toast-content" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-lime-300/60 text-white text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-lime-300"></span>
+      <span id="toast-message">メッセージ</span>
     </div>
-  `).join("");
-}
+  </div>
 
-// 初期表示
-updateStatus();
-updateRerollButtons();
-</script>
+  <!-- Match History Modal -->
+  <div id="history-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-fc-panel border border-slate-700 rounded-2xl max-w-xl w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-black text-white">本日の対戦カード履歴</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="clearHistory()" class="text-xs text-rose-400 hover:underline font-bold px-2 py-1">履歴クリア</button>
+          <button onclick="toggleHistoryModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="history-list" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <p class="text-center text-xs text-slate-500 py-8">まだ確定した対戦履歴がありません。</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SOUND ENGINE (Zero external audio URLs)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'tick') {
+          // Crisp roulette click
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 + Math.random() * 180, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'reveal') {
+          // Futuristic broadcast chord chime
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+            gain.gain.setValueAtTime(0.07, now + idx * 0.035);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.035 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.035);
+            osc.stop(now + idx * 0.035 + 0.3);
+          });
+        } else if (type === 'select') {
+          // Tactile lock-in thud
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'whistle') {
+          // Referee kickoff whistle trill
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2850, now);
+          lfo.frequency.setValueAtTime(38, now);
+          lfoGain.gain.setValueAtTime(110, now);
+
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.04);
+          gain.gain.setValueAtTime(0.11, now + 0.32);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          lfo.start(now);
+          osc.stop(now + 0.5);
+          lfo.stop(now + 0.5);
+        }
+      } catch (e) {
+        // Ignore audio context restriction errors
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+      showToast(soundEnabled ? '効果音 ON' : '効果音 OFF');
+      if (soundEnabled) playSound('select');
+    }
+
+    // =========================================================================
+    // 2. COMPREHENSIVE FC 27 & FC 26 TEAM DATABASE (275+ AUTHENTIC TEAMS)
+    // =========================================================================
+    // Format helper: [id, jp, en, league, country, category, stars, ovr, atk, mid, def, c1, c2, editions]
+    // category: 'club' | 'women_club' | 'national' | 'women_national'
+    // editions: 'BOTH' | 'FC27' | 'FC26'
+    const RAW_TEAMS = [
+      // --- PREMIER LEAGUE (ENGLAND) ---
+      ['ars', 'アーセナル', 'Arsenal', 'Premier League', 'イングランド', 'club', 5.0, 86, 85, 86, 86, '#EF0107', '#FFFFFF', 'BOTH'],
+      ['mci', 'マンチェスター・シティ', 'Manchester City', 'Premier League', 'イングランド', 'club', 5.0, 86, 87, 86, 84, '#6CABDD', '#1C2C5B', 'BOTH'],
+      ['liv', 'リヴァプール', 'Liverpool', 'Premier League', 'イングランド', 'club', 5.0, 86, 86, 85, 85, '#C8102E', '#F6EB61', 'BOTH'],
+      ['che', 'チェルシー', 'Chelsea', 'Premier League', 'イングランド', 'club', 4.5, 82, 82, 83, 81, '#034694', '#FFFFFF', 'BOTH'],
+      ['mun', 'マンチェスター・U', 'Manchester United', 'Premier League', 'イングランド', 'club', 4.5, 82, 82, 82, 81, '#DA291C', '#FBE122', 'BOTH'],
+      ['avl', 'アストン・ヴィラ', 'Aston Villa', 'Premier League', 'イングランド', 'club', 4.5, 82, 82, 82, 80, '#670E36', '#95BFE5', 'BOTH'],
+      ['new', 'ニューカッスル', 'Newcastle United', 'Premier League', 'イングランド', 'club', 4.5, 82, 82, 82, 81, '#241F20', '#FFFFFF', 'BOTH'],
+      ['tot', 'トッテナム', 'Tottenham Hotspur', 'Premier League', 'イングランド', 'club', 4.5, 81, 82, 81, 80, '#132257', '#FFFFFF', 'BOTH'],
+      ['bha', 'ブライトン', 'Brighton & Hove Albion', 'Premier League', 'イングランド', 'club', 4.0, 79, 79, 79, 78, '#0057B8', '#FFFFFF', 'BOTH'],
+      ['bou', 'ボーンマス', 'AFC Bournemouth', 'Premier League', 'イングランド', 'club', 4.0, 79, 80, 78, 78, '#DA291C', '#000000', 'BOTH'],
+      ['nfo', 'ノッティンガム・F', 'Nottingham Forest', 'Premier League', 'イングランド', 'club', 4.0, 79, 79, 79, 79, '#DD0000', '#FFFFFF', 'BOTH'],
+      ['cry', 'クリスタル・パレス', 'Crystal Palace', 'Premier League', 'イングランド', 'club', 4.0, 79, 79, 78, 79, '#1B458F', '#C4122E', 'BOTH'],
+      ['ful', 'フラム', 'Fulham', 'Premier League', 'イングランド', 'club', 4.0, 78, 78, 79, 78, '#FFFFFF', '#000000', 'BOTH'],
+      ['bre', 'ブレントフォード', 'Brentford', 'Premier League', 'イングランド', 'club', 4.0, 78, 79, 78, 77, '#E30613', '#FFFFFF', 'BOTH'],
+      ['eve', 'エヴァートン', 'Everton', 'Premier League', 'イングランド', 'club', 4.0, 78, 77, 78, 79, '#003399', '#FFFFFF', 'BOTH'],
+      ['sun', 'サンダーランド', 'Sunderland', 'Premier League', 'イングランド', 'club', 3.5, 76, 76, 76, 75, '#EB172B', '#FFFFFF', 'BOTH'],
+      ['lee', 'リーズ・ユナイテッド', 'Leeds United', 'Premier League', 'イングランド', 'club', 3.5, 76, 77, 76, 75, '#FFFFFF', '#FFCD00', 'BOTH'],
+      // FC 27 Promoted / FC 26 Relegated
+      ['cov', 'コヴェントリー・シティ', 'Coventry City', 'Premier League', 'イングランド', 'club', 3.5, 75, 76, 75, 74, '#77B5FE', '#FFFFFF', 'FC27'],
+      ['ips', 'イプスウィッチ・タウン', 'Ipswich Town', 'Premier League', 'イングランド', 'club', 3.5, 75, 75, 75, 74, '#0044A9', '#FFFFFF', 'FC27'],
+      ['hul', 'ハル・シティ', 'Hull City', 'Premier League', 'イングランド', 'club', 3.5, 74, 75, 74, 73, '#F5A12D', '#000000', 'FC27'],
+      ['whu', 'ウェストハム', 'West Ham United', 'Premier League', 'イングランド', 'club', 4.0, 79, 79, 79, 78, '#7A263A', '#1BB1E7', 'FC26'],
+      ['wol', 'ウルヴァーハンプトン', 'Wolverhampton Wanderers', 'Premier League', 'イングランド', 'club', 4.0, 78, 78, 79, 77, '#FDB913', '#231F20', 'FC26'],
+      ['bur', 'バーンリー', 'Burnley', 'Premier League', 'イングランド', 'club', 3.5, 76, 75, 76, 76, '#6C1D45', '#99D6EA', 'FC26'],
+
+      // --- EFL CHAMPIONSHIP (ENGLAND) ---
+      ['whu_ch', 'ウェストハム', 'West Ham United', 'EFL Championship', 'イングランド', 'club', 4.0, 78, 78, 78, 77, '#7A263A', '#1BB1E7', 'FC27'],
+      ['wol_ch', 'ウルヴァーハンプトン', 'Wolverhampton Wanderers', 'EFL Championship', 'イングランド', 'club', 3.5, 77, 77, 77, 76, '#FDB913', '#231F20', 'FC27'],
+      ['bur_ch', 'バーンリー', 'Burnley', 'EFL Championship', 'イングランド', 'club', 3.5, 75, 75, 75, 75, '#6C1D45', '#99D6EA', 'FC27'],
+      ['sou', 'サウサンプトン', 'Southampton', 'EFL Championship', 'イングランド', 'club', 3.5, 75, 75, 75, 74, '#D71920', '#FFFFFF', 'BOTH'],
+      ['lei', 'レスター・シティ', 'Leicester City', 'EFL Championship', 'イングランド', 'club', 3.5, 76, 76, 76, 75, '#003090', '#FDBE11', 'FC26'],
+      ['shu', 'シェフィールド・U', 'Sheffield United', 'EFL Championship', 'イングランド', 'club', 3.5, 74, 74, 74, 74, '#EE2737', '#FFFFFF', 'BOTH'],
+      ['mid', 'ミドルズブラ', 'Middlesbrough', 'EFL Championship', 'イングランド', 'club', 3.5, 73, 74, 73, 72, '#E11B22', '#FFFFFF', 'BOTH'],
+      ['wba', 'ウェスト・ブロムウィッチ', 'West Bromwich Albion', 'EFL Championship', 'イングランド', 'club', 3.5, 73, 73, 73, 73, '#122F67', '#FFFFFF', 'BOTH'],
+      ['nor', 'ノリッジ・シティ', 'Norwich City', 'EFL Championship', 'イングランド', 'club', 3.5, 73, 74, 73, 72, '#00A650', '#FFF200', 'BOTH'],
+      ['wat', 'ワトフォード', 'Watford', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 73, 72, 71, '#FBEE23', '#ED2127', 'BOTH'],
+      ['sto', 'ストーク・シティ', 'Stoke City', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 72, 72, 72, '#E03A3E', '#FFFFFF', 'BOTH'],
+      ['bir', 'バーミンガム・シティ', 'Birmingham City', 'EFL Championship', 'イングランド', 'club', 3.0, 72, 73, 72, 71, '#0000FF', '#FFFFFF', 'BOTH'],
+      ['wre', 'レクサム', 'Wrexham AFC', 'EFL Championship', 'イングランド', 'club', 3.0, 71, 72, 71, 70, '#E4002B', '#FFFFFF', 'BOTH'],
+
+      // --- LALIGA EA SPORTS (SPAIN) ---
+      ['rma', 'レアル・マドリード', 'Real Madrid', 'LALIGA EA SPORTS', 'スペイン', 'club', 5.0, 87, 89, 86, 85, '#FFFFFF', '#FEBE10', 'BOTH'],
+      ['fcb', 'FCバルセロナ', 'FC Barcelona', 'LALIGA EA SPORTS', 'スペイン', 'club', 5.0, 86, 87, 86, 84, '#A50044', '#004D98', 'BOTH'],
+      ['atm', 'アトレティコ・マドリード', 'Atlético de Madrid', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.5, 84, 84, 83, 83, '#CB3524', '#FFFFFF', 'BOTH'],
+      ['ath', 'アスレティック・ビルバオ', 'Athletic Club', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.5, 81, 81, 81, 80, '#EE2523', '#FFFFFF', 'BOTH'],
+      ['rso', 'レアル・ソシエダ', 'Real Sociedad', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.0, 80, 79, 81, 80, '#0067B1', '#FFFFFF', 'BOTH'],
+      ['vil', 'ビジャレアル', 'Villarreal CF', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.0, 80, 81, 80, 79, '#FFE667', '#005187', 'BOTH'],
+      ['bet', 'レアル・ベティス', 'Real Betis', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.0, 80, 80, 80, 79, '#0BB363', '#FFFFFF', 'BOTH'],
+      ['gir', 'ジローナ', 'Girona FC', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.0, 79, 79, 79, 78, '#CE1126', '#FFFFFF', 'BOTH'],
+      ['sev', 'セビージャ', 'Sevilla FC', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.0, 78, 78, 78, 78, '#F43333', '#FFFFFF', 'BOTH'],
+      ['val', 'バレンシア', 'Valencia CF', 'LALIGA EA SPORTS', 'スペイン', 'club', 4.0, 78, 78, 78, 77, '#FFFFFF', '#FF6600', 'BOTH'],
+      ['cel', 'セルタ', 'RC Celta', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 77, 78, 77, 76, '#8AC3EE', '#FFFFFF', 'BOTH'],
+      ['osa', 'オサスナ', 'CA Osasuna', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 77, 77, 77, 76, '#D91A21', '#0A346F', 'BOTH'],
+      ['ray', 'ラージョ・バジェカーノ', 'Rayo Vallecano', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 77, 77, 77, 76, '#FFFFFF', '#E53027', 'BOTH'],
+      ['mal', 'マジョルカ', 'RCD Mallorca', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 77, 76, 77, 77, '#E20613', '#000000', 'BOTH'],
+      ['get', 'ヘタフェ', 'Getafe CF', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 76, 76, 76, 76, '#005999', '#FFFFFF', 'BOTH'],
+      ['esp', 'エスパニョール', 'RCD Espanyol', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 76, 76, 76, 75, '#007FC8', '#FFFFFF', 'BOTH'],
+      ['ala', 'アラベス', 'Deportivo Alavés', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 75, 75, 75, 75, '#00529F', '#FFFFFF', 'BOTH'],
+      ['lev', 'レバンテ', 'Levante UD', 'LALIGA EA SPORTS', 'スペイン', 'club', 3.5, 75, 75, 75, 74, '#005CA9', '#B5192B', 'BOTH'],
+
+      // --- BUNDESLIGA (GERMANY) ---
+      ['bay', 'バイエルン・ミュンヘン', 'FC Bayern München', 'Bundesliga', 'ドイツ', 'club', 5.0, 86, 87, 86, 84, '#DC052D', '#FFFFFF', 'BOTH'],
+      ['b04', 'レバークーゼン', 'Bayer 04 Leverkusen', 'Bundesliga', 'ドイツ', 'club', 4.5, 84, 84, 84, 83, '#E32221', '#000000', 'BOTH'],
+      ['bvb', 'ボルシア・ドルトムント', 'Borussia Dortmund', 'Bundesliga', 'ドイツ', 'club', 4.5, 83, 83, 83, 82, '#FDE100', '#000000', 'BOTH'],
+      ['rbl', 'RBライプツィヒ', 'RB Leipzig', 'Bundesliga', 'ドイツ', 'club', 4.5, 82, 83, 82, 81, '#DD0741', '#FFFFFF', 'BOTH'],
+      ['vfb', 'シュトゥットガルト', 'VfB Stuttgart', 'Bundesliga', 'ドイツ', 'club', 4.0, 80, 81, 80, 79, '#E32219', '#FFFFFF', 'BOTH'],
+      ['sge', 'フランクフルト', 'Eintracht Frankfurt', 'Bundesliga', 'ドイツ', 'club', 4.0, 80, 81, 79, 79, '#E1000F', '#000000', 'BOTH'],
+      ['scf', 'フライブルク', 'SC Freiburg', 'Bundesliga', 'ドイツ', 'club', 4.0, 78, 78, 78, 78, '#E30613', '#000000', 'BOTH'],
+      ['wob', 'ヴォルフスブルク', 'VfL Wolfsburg', 'Bundesliga', 'ドイツ', 'club', 4.0, 78, 78, 78, 77, '#65B32E', '#FFFFFF', 'BOTH'],
+      ['bmg', 'ボルシアMG', 'Borussia Mönchengladbach', 'Bundesliga', 'ドイツ', 'club', 3.5, 77, 78, 77, 76, '#000000', '#FFFFFF', 'BOTH'],
+      ['tsg', 'ホッフェンハイム', 'TSG Hoffenheim', 'Bundesliga', 'ドイツ', 'club', 3.5, 77, 78, 77, 76, '#1961B5', '#FFFFFF', 'BOTH'],
+      ['m05', 'マインツ05', '1. FSV Mainz 05', 'Bundesliga', 'ドイツ', 'club', 3.5, 77, 77, 77, 76, '#ED1C24', '#FFFFFF', 'BOTH'],
+      ['svw', 'ブレーメン', 'SV Werder Bremen', 'Bundesliga', 'ドイツ', 'club', 3.5, 77, 77, 77, 76, '#1D9053', '#FFFFFF', 'BOTH'],
+      ['fcu', 'ウニオン・ベルリン', '1. FC Union Berlin', 'Bundesliga', 'ドイツ', 'club', 3.5, 76, 76, 76, 76, '#EB1923', '#F3D03E', 'BOTH'],
+      ['fca', 'アウクスブルク', 'FC Augsburg', 'Bundesliga', 'ドイツ', 'club', 3.5, 76, 76, 76, 75, '#BA3733', '#FFFFFF', 'BOTH'],
+      ['hsv', 'ハンブルガーSV', 'Hamburger SV', 'Bundesliga', 'ドイツ', 'club', 3.5, 75, 76, 75, 74, '#0A3F86', '#FFFFFF', 'BOTH'],
+      ['koe', '1.FCケルン', '1. FC Köln', 'Bundesliga', 'ドイツ', 'club', 3.5, 75, 75, 75, 75, '#ED1C24', '#FFFFFF', 'BOTH'],
+      ['stp', 'ザンクトパウリ', 'FC St. Pauli', 'Bundesliga', 'ドイツ', 'club', 3.5, 74, 74, 74, 74, '#624A3E', '#FFFFFF', 'BOTH'],
+
+      // --- SERIE A ENILIVE (ITALY - including EA FC unlicensed names) ---
+      ['lom', 'ロンバルディアFC (インテル)', 'Lombardia FC (Inter)', 'Serie A Enilive', 'イタリア', 'club', 5.0, 85, 86, 85, 84, '#010E80', '#000000', 'BOTH'],
+      ['juv', 'ユヴェントス', 'Juventus', 'Serie A Enilive', 'イタリア', 'club', 4.5, 83, 83, 83, 82, '#000000', '#FFFFFF', 'BOTH'],
+      ['mil', 'ミラノFC (ACミラン)', 'Milano FC (AC Milan)', 'Serie A Enilive', 'イタリア', 'club', 4.5, 83, 84, 83, 81, '#FB090B', '#000000', 'BOTH'],
+      ['nap', 'ナポリ', 'Napoli', 'Serie A Enilive', 'イタリア', 'club', 4.5, 83, 84, 83, 81, '#12A0D7', '#FFFFFF', 'BOTH'],
+      ['ber', 'ベルガモ・カルチョ (アタランタ)', 'Bergamo Calcio (Atalanta)', 'Serie A Enilive', 'イタリア', 'club', 4.5, 82, 83, 82, 80, '#1E71B8', '#000000', 'BOTH'],
+      ['rom', 'ASローマ', 'AS Roma', 'Serie A Enilive', 'イタリア', 'club', 4.5, 81, 82, 81, 80, '#8E1F2F', '#F0BC42', 'BOTH'],
+      ['lat', 'ラティウム (ラツィオ)', 'Latium (Lazio)', 'Serie A Enilive', 'イタリア', 'club', 4.0, 80, 80, 80, 79, '#87D8F7', '#FFFFFF', 'BOTH'],
+      ['fio', 'フィオレンティーナ', 'Fiorentina', 'Serie A Enilive', 'イタリア', 'club', 4.0, 80, 80, 80, 79, '#482E92', '#FFFFFF', 'BOTH'],
+      ['bol', 'ボローニャ', 'Bologna', 'Serie A Enilive', 'イタリア', 'club', 4.0, 79, 79, 79, 78, '#1A2F48', '#A21C26', 'BOTH'],
+      ['tor', 'トリノ', 'Torino', 'Serie A Enilive', 'イタリア', 'club', 3.5, 77, 77, 77, 77, '#8A1E03', '#FFFFFF', 'BOTH'],
+      ['com', 'コモ', 'Como 1907', 'Serie A Enilive', 'イタリア', 'club', 3.5, 77, 78, 77, 75, '#005CA9', '#FFFFFF', 'BOTH'],
+      ['udi', 'ウディネーゼ', 'Udinese', 'Serie A Enilive', 'イタリア', 'club', 3.5, 76, 76, 76, 76, '#000000', '#FFFFFF', 'BOTH'],
+      ['gen', 'ジェノア', 'Genoa', 'Serie A Enilive', 'イタリア', 'club', 3.5, 76, 76, 76, 76, '#AD1919', '#002B49', 'BOTH'],
+      ['par', 'パルマ', 'Parma', 'Serie A Enilive', 'イタリア', 'club', 3.5, 75, 76, 75, 74, '#FFDD00', '#003399', 'BOTH'],
+      ['cag', 'カリアリ', 'Cagliari', 'Serie A Enilive', 'イタリア', 'club', 3.5, 75, 75, 75, 74, '#A41E34', '#002350', 'BOTH'],
+      ['ver', 'エラス・ヴェローナ', 'Hellas Verona', 'Serie A Enilive', 'イタリア', 'club', 3.5, 74, 74, 74, 74, '#002D72', '#FFCD00', 'BOTH'],
+      ['sas', 'サッスオーロ', 'Sassuolo', 'Serie A Enilive', 'イタリア', 'club', 3.5, 75, 76, 75, 74, '#00A752', '#000000', 'BOTH'],
+
+      // --- LIGUE 1 MCDONALD'S (FRANCE) ---
+      ['psg', 'パリ・サンジェルマン', 'Paris Saint-Germain', "Ligue 1 McDonald's", 'フランス', 'club', 5.0, 85, 86, 85, 84, '#004170', '#DA291C', 'BOTH'],
+      ['asm', 'ASモナコ', 'AS Monaco', "Ligue 1 McDonald's", 'フランス', 'club', 4.5, 81, 82, 81, 79, '#E51B23', '#FFFFFF', 'BOTH'],
+      ['om', 'マルセイユ', 'Olympique de Marseille', "Ligue 1 McDonald's", 'フランス', 'club', 4.0, 80, 81, 80, 79, '#2FAEE0', '#FFFFFF', 'BOTH'],
+      ['losc', 'リール', 'LOSC Lille', "Ligue 1 McDonald's", 'フランス', 'club', 4.0, 80, 80, 80, 79, '#E01E13', '#233252', 'BOTH'],
+      ['ol', 'オリンピック・リヨン', 'Olympique Lyonnais', "Ligue 1 McDonald's", 'フランス', 'club', 4.0, 79, 80, 79, 78, '#FFFFFF', '#DA291C', 'BOTH'],
+      ['ogc', 'ニース', 'OGC Nice', "Ligue 1 McDonald's", 'フランス', 'club', 4.0, 79, 79, 79, 78, '#CC0000', '#000000', 'BOTH'],
+      ['rcl', 'RCランス', 'RC Lens', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 77, 77, 77, 77, '#EC1C24', '#FFF200', 'BOTH'],
+      ['srfc', 'スタッド・レンヌ', 'Stade Rennais FC', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 77, 78, 77, 76, '#E1000F', '#000000', 'BOTH'],
+      ['sb29', 'スタッド・ブレスト', 'Stade Brestois 29', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 77, 77, 77, 76, '#E2001A', '#FFFFFF', 'BOTH'],
+      ['rcs', 'ストラスブール', 'RC Strasbourg Alsace', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 76, 77, 76, 75, '#009FE3', '#FFFFFF', 'BOTH'],
+      ['tfc', 'トゥールーズ', 'Toulouse FC', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 75, 75, 75, 75, '#5E2D79', '#FFFFFF', 'BOTH'],
+      ['fcn', 'FCナント', 'FC Nantes', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 75, 75, 75, 74, '#FFED00', '#009A44', 'BOTH'],
+      ['pfc', 'パリFC', 'Paris FC', "Ligue 1 McDonald's", 'フランス', 'club', 3.5, 74, 74, 74, 74, '#1B365D', '#FFFFFF', 'BOTH'],
+
+      // --- OTHER EUROPEAN LEAGUES (EREDIVISIE, PORTUGAL, SCOTLAND, TURKEY, BELGIUM, etc.) ---
+      ['psv', 'PSVアイントホーフェン', 'PSV', 'Eredivisie', 'オランダ', 'club', 4.0, 80, 81, 80, 78, '#ED1C24', '#FFFFFF', 'BOTH'],
+      ['fey', 'フェイエノールト', 'Feyenoord', 'Eredivisie', 'オランダ', 'club', 4.0, 79, 80, 79, 78, '#EE1C25', '#FFFFFF', 'BOTH'],
+      ['aja', 'アヤックス', 'Ajax', 'Eredivisie', 'オランダ', 'club', 4.0, 79, 79, 79, 78, '#D2122E', '#FFFFFF', 'BOTH'],
+      ['az', 'AZアルクマール', 'AZ', 'Eredivisie', 'オランダ', 'club', 3.5, 76, 76, 76, 75, '#DB0029', '#FFFFFF', 'BOTH'],
+      ['twe', 'FCトゥウェンテ', 'FC Twente', 'Eredivisie', 'オランダ', 'club', 3.5, 75, 76, 75, 74, '#E30613', '#FFFFFF', 'BOTH'],
+
+      ['scp', 'スポルティングCP', 'Sporting CP', 'Liga Portugal', 'ポルトガル', 'club', 4.5, 82, 83, 82, 80, '#008057', '#FFFFFF', 'BOTH'],
+      ['slb', 'ベンフィカ', 'SL Benfica', 'Liga Portugal', 'ポルトガル', 'club', 4.5, 81, 82, 81, 80, '#E10915', '#FFFFFF', 'BOTH'],
+      ['fcp', 'FCポルト', 'FC Porto', 'Liga Portugal', 'ポルトガル', 'club', 4.0, 80, 80, 80, 79, '#003893', '#FFFFFF', 'BOTH'],
+      ['scb', 'SCブラガ', 'SC Braga', 'Liga Portugal', 'ポルトガル', 'club', 3.5, 77, 78, 77, 76, '#E20613', '#FFFFFF', 'BOTH'],
+
+      ['cel_sc', 'セルティック', 'Celtic', 'Scottish Premiership', 'スコットランド', 'club', 3.5, 77, 78, 77, 76, '#018749', '#FFFFFF', 'BOTH'],
+      ['ran', 'レンジャーズ', 'Rangers', 'Scottish Premiership', 'スコットランド', 'club', 3.5, 76, 76, 76, 75, '#1B458F', '#FFFFFF', 'BOTH'],
+
+      ['gal', 'ガラタサライ', 'Galatasaray', 'Süper Lig', 'トルコ', 'club', 4.5, 81, 83, 81, 79, '#A90432', '#FDB912', 'BOTH'],
+      ['fen', 'フェネルバフチェ', 'Fenerbahçe', 'Süper Lig', 'トルコ', 'club', 4.0, 80, 81, 80, 79, '#002D72', '#FFED00', 'BOTH'],
+      ['bjk', 'ベシクタシュ', 'Beşiktaş', 'Süper Lig', 'トルコ', 'club', 3.5, 77, 78, 77, 76, '#000000', '#FFFFFF', 'BOTH'],
+      ['tra', 'トラブゾンスポル', 'Trabzonspor', 'Süper Lig', 'トルコ', 'club', 3.5, 75, 76, 75, 74, '#8A1538', '#3BB9FF', 'BOTH'],
+
+      ['clu', 'クラブ・ブルッヘ', 'Club Brugge', '1A Pro League', 'ベルギー', 'club', 3.5, 77, 77, 77, 76, '#005CA9', '#000000', 'BOTH'],
+      ['and', 'アンデルレヒト', 'RSC Anderlecht', '1A Pro League', 'ベルギー', 'club', 3.5, 75, 76, 75, 74, '#502D7F', '#FFFFFF', 'BOTH'],
+      ['usg', 'ユニオン・サン＝ジロワーズ', 'Union SG', '1A Pro League', 'ベルギー', 'club', 3.5, 75, 75, 75, 75, '#FFDD00', '#003399', 'BOTH'],
+      ['gnk', 'KRCヘンク', 'KRC Genk', '1A Pro League', 'ベルギー', 'club', 3.5, 75, 76, 75, 74, '#0055A5', '#FFFFFF', 'BOTH'],
+
+      ['rbs', 'RBザルツブルク', 'RB Salzburg', 'Ö. Bundesliga', 'オーストリア', 'club', 3.5, 75, 76, 75, 74, '#DD0741', '#FFFFFF', 'BOTH'],
+      ['stu', 'シュトゥルム・グラーツ', 'SK Sturm Graz', 'Ö. Bundesliga', 'オーストリア', 'club', 3.5, 74, 74, 74, 73, '#000000', '#FFFFFF', 'BOTH'],
+      ['yb', 'ヤングボーイズ', 'BSC Young Boys', 'Super League', 'スイス', 'club', 3.5, 74, 75, 74, 73, '#FFD100', '#000000', 'BOTH'],
+      ['bas', 'FCバーゼル', 'FC Basel 1893', 'Super League', 'スイス', 'club', 3.5, 74, 74, 74, 73, '#E30613', '#00519E', 'BOTH'],
+      ['fck', 'FCコペンハーゲン', 'FC København', '3F Superliga', 'デンマーク', 'club', 3.5, 75, 75, 75, 74, '#FFFFFF', '#004B87', 'BOTH'],
+      ['bodo', 'ボデ/グリムト', 'FK Bodø/Glimt', 'Eliteserien', 'ノルウェー', 'club', 3.5, 75, 76, 75, 73, '#FFDD00', '#000000', 'BOTH'],
+      ['din', 'ディナモ・ザグレブ', 'Dinamo Zagreb', 'Rest of World', 'クロアチア', 'club', 3.5, 75, 75, 75, 74, '#00519E', '#FFFFFF', 'BOTH'],
+      ['sha', 'シャフタール・ドネツク', 'Shakhtar Donetsk', 'Rest of World', 'ウクライナ', 'club', 3.5, 75, 76, 75, 74, '#FF6600', '#000000', 'BOTH'],
+      ['oly', 'オリンピアコス', 'Olympiacos FC', 'Rest of World', 'ギリシャ', 'club', 3.5, 76, 76, 76, 75, '#D71920', '#FFFFFF', 'BOTH'],
+      ['pao', 'パナシナイコス', 'Panathinaikos', 'Rest of World', 'ギリシャ', 'club', 3.5, 75, 75, 75, 74, '#007A33', '#FFFFFF', 'BOTH'],
+      ['paok', 'PAOK', 'PAOK', 'Rest of World', 'ギリシャ', 'club', 3.5, 75, 75, 75, 74, '#000000', '#FFFFFF', 'BOTH'],
+      ['slv', 'スラヴィア・プラハ', 'Slavia Praha', 'Rest of World', 'チェコ', 'club', 3.5, 75, 75, 75, 74, '#E30613', '#FFFFFF', 'BOTH'],
+      ['spa', 'スパルタ・プラハ', 'Sparta Praha', 'Rest of World', 'チェコ', 'club', 3.5, 75, 75, 75, 74, '#9E1B32', '#FFFFFF', 'BOTH'],
+
+      // --- LIGA BBVA MX (MEXICO - FC 27 EXCLUSIVE LICENSE!) ---
+      ['ame', 'クラブ・アメリカ', 'Club América', 'Liga BBVA MX', 'メキシコ', 'club', 3.5, 76, 77, 76, 75, '#FDE100', '#1B365D', 'FC27'],
+      ['caz', 'クルス・アスル', 'Cruz Azul', 'Liga BBVA MX', 'メキシコ', 'club', 3.5, 75, 75, 76, 74, '#0057B8', '#FFFFFF', 'FC27'],
+      ['tig', 'ティグレスUANL', 'Tigres UANL', 'Liga BBVA MX', 'メキシコ', 'club', 3.5, 75, 76, 75, 74, '#FDB913', '#003893', 'FC27'],
+      ['mty', 'モンテレイ', 'CF Monterrey', 'Liga BBVA MX', 'メキシコ', 'club', 3.5, 75, 76, 75, 74, '#002D72', '#FFFFFF', 'FC27'],
+      ['tol', 'トルーカ', 'Deportivo Toluca', 'Liga BBVA MX', 'メキシコ', 'club', 3.5, 75, 76, 75, 73, '#D71920', '#FFFFFF', 'FC27'],
+      ['chi', 'チーバス・グアダラハラ', 'CD Guadalajara', 'Liga BBVA MX', 'メキシコ', 'club', 3.5, 74, 74, 74, 73, '#CE1126', '#FFFFFF', 'FC27'],
+      ['pum', 'UNAMプーマス', 'Pumas UNAM', 'Liga BBVA MX', 'メキシコ', 'club', 3.0, 73, 74, 73, 72, '#002B49', '#B5985A', 'FC27'],
+      ['pac', 'パチューカ', 'CF Pachuca', 'Liga BBVA MX', 'メキシコ', 'club', 3.0, 73, 74, 73, 72, '#003399', '#FFFFFF', 'FC27'],
+      ['leo', 'クラブ・レオン', 'Club León', 'Liga BBVA MX', 'メキシコ', 'club', 3.0, 72, 73, 72, 71, '#007A33', '#FFFFFF', 'FC27'],
+
+      // --- MLS (USA & CANADA) ---
+      ['mia', 'インテル・マイアミ', 'Inter Miami CF', 'MLS', 'アメリカ', 'club', 3.5, 76, 79, 76, 72, '#F7B5CD', '#231F20', 'BOTH'],
+      ['lafc', 'ロサンゼルスFC', 'LAFC', 'MLS', 'アメリカ', 'club', 3.5, 75, 76, 75, 74, '#000000', '#C39E6D', 'BOTH'],
+      ['lag', 'LAギャラクシー', 'LA Galaxy', 'MLS', 'アメリカ', 'club', 3.5, 75, 76, 75, 73, '#00245D', '#FFD200', 'BOTH'],
+      ['clb', 'コロンバス・クルー', 'Columbus Crew', 'MLS', 'アメリカ', 'club', 3.5, 74, 75, 74, 73, '#FEDD00', '#000000', 'BOTH'],
+      ['cin', 'FCシンシナティ', 'FC Cincinnati', 'MLS', 'アメリカ', 'club', 3.5, 74, 75, 74, 73, '#F05323', '#263B80', 'BOTH'],
+      ['sea', 'シアトル・サウンダーズ', 'Seattle Sounders FC', 'MLS', 'アメリカ', 'club', 3.0, 73, 73, 73, 73, '#5D9741', '#005595', 'BOTH'],
+      ['nyr', 'ニューヨーク・レッドブルズ', 'New York Red Bulls', 'MLS', 'アメリカ', 'club', 3.0, 73, 73, 73, 72, '#ED1E36', '#FFFFFF', 'BOTH'],
+      ['nyc', 'ニューヨーク・シティFC', 'New York City FC', 'MLS', 'アメリカ', 'club', 3.0, 73, 73, 73, 72, '#6CACE4', '#041E42', 'BOTH'],
+      ['atl', 'アトランタ・ユナイテッド', 'Atlanta United FC', 'MLS', 'アメリカ', 'club', 3.0, 73, 74, 73, 71, '#80000A', '#221F1F', 'BOTH'],
+      ['van', 'バンクーバー・ホワイトキャップス', 'Vancouver Whitecaps', 'MLS', 'カナダ', 'club', 3.0, 73, 74, 73, 72, '#00245E', '#9DC2EA', 'BOTH'],
+
+      // --- ROSHN SAUDI LEAGUE (SAUDI ARABIA) ---
+      ['hil', 'アル・ヒラル', 'Al Hilal', 'Roshn Saudi League', 'サウジアラビア', 'club', 4.0, 80, 81, 80, 78, '#0047AB', '#FFFFFF', 'BOTH'],
+      ['nas', 'アル・ナスル', 'Al Nassr', 'Roshn Saudi League', 'サウジアラビア', 'club', 4.0, 79, 82, 79, 76, '#FFDD00', '#003399', 'BOTH'],
+      ['itt', 'アル・イテハド', 'Al Ittihad', 'Roshn Saudi League', 'サウジアラビア', 'club', 4.0, 79, 81, 79, 76, '#000000', '#FFD100', 'BOTH'],
+      ['ahl', 'アル・アハリ', 'Al Ahli', 'Roshn Saudi League', 'サウジアラビア', 'club', 4.0, 78, 80, 78, 76, '#006C35', '#FFFFFF', 'BOTH'],
+      ['qad', 'アル・カーディシーヤ', 'Al Qadsiah', 'Roshn Saudi League', 'サウジアラビア', 'club', 3.5, 75, 76, 75, 74, '#E30613', '#FFD100', 'BOTH'],
+
+      // --- ARGENTINA & SOUTH AMERICA ---
+      ['riv', 'リーベル・プレート', 'River Plate', 'LPF Argentina', 'アルゼンチン', 'club', 4.0, 78, 78, 78, 77, '#FFFFFF', '#E30613', 'BOTH'],
+      ['boc', 'ボカ・ジュニアーズ', 'Boca Juniors', 'LPF Argentina', 'アルゼンチン', 'club', 3.5, 77, 77, 77, 76, '#003399', '#FFCC00', 'BOTH'],
+      ['rac', 'ラシン・クルブ', 'Racing Club', 'LPF Argentina', 'アルゼンチン', 'club', 3.5, 76, 76, 76, 75, '#6CACE4', '#FFFFFF', 'BOTH'],
+      ['est', 'エストゥディアンテス', 'Estudiantes', 'LPF Argentina', 'アルゼンチン', 'club', 3.5, 75, 75, 75, 74, '#E30613', '#FFFFFF', 'BOTH'],
+      ['vel', 'ベレス・サルスフィエルド', 'Vélez Sarsfield', 'LPF Argentina', 'アルゼンチン', 'club', 3.5, 75, 75, 75, 74, '#003399', '#FFFFFF', 'BOTH'],
+
+      // --- K LEAGUE 1 & ASIA/OCEANIA ---
+      ['uls', '蔚山HD FC', 'Ulsan HD FC', 'K League 1', '韓国', 'club', 3.0, 71, 72, 71, 70, '#004B9B', '#FDB913', 'BOTH'],
+      ['seo', 'FCソウル', 'FC Seoul', 'K League 1', '韓国', 'club', 3.0, 70, 71, 70, 69, '#B5192B', '#000000', 'BOTH'],
+      ['jeo', '全北現代モータース', 'Jeonbuk Hyundai', 'K League 1', '韓国', 'club', 3.0, 70, 71, 70, 69, '#007A33', '#FFFFFF', 'BOTH'],
+      ['poh', '浦項スティーラーズ', 'Pohang Steelers', 'K League 1', '韓国', 'club', 3.0, 69, 70, 69, 68, '#000000', '#D71920', 'BOTH'],
+      ['syd', 'シドニーFC', 'Sydney FC', 'A-League', 'オーストラリア', 'club', 2.5, 68, 69, 68, 67, '#6CABDD', '#002B49', 'BOTH'],
+      ['mvc', 'メルボルン・ビクトリー', 'Melbourne Victory', 'A-League', 'オーストラリア', 'club', 2.5, 68, 68, 68, 67, '#002B49', '#FFFFFF', 'BOTH'],
+      ['mb', 'モフン・バガンSG', 'Mohun Bagan SG', 'ISL', 'インド', 'club', 2.0, 64, 65, 64, 63, '#7A1C24', '#006838', 'BOTH'],
+
+      // --- LOWER DIVISION / FUN UNDERDOGS (1.5 - 2.5 STARS FOR CHAOS!) ---
+      ['not', 'ノッツ・カウンティ', 'Notts County', 'EFL League One', 'イングランド', 'club', 2.0, 64, 64, 64, 63, '#000000', '#FFFFFF', 'BOTH'],
+      ['afc_w', 'AFCウィンブルドン', 'AFC Wimbledon', 'EFL League One', 'イングランド', 'club', 2.0, 64, 64, 64, 63, '#003399', '#FFDD00', 'BOTH'],
+      ['acc', 'アクリントン・スタンリー', 'Accrington Stanley', 'EFL League Two', 'イングランド', 'club', 1.5, 60, 60, 60, 59, '#E30613', '#FFFFFF', 'BOTH'],
+      ['har', 'ハロゲート・タウン', 'Harrogate Town', 'EFL League Two', 'イングランド', 'club', 1.5, 60, 60, 60, 59, '#FFCC00', '#000000', 'FC26'],
+      ['sham', 'シャムロック・ローヴァーズ', 'Shamrock Rovers', 'SSE Airtricity PD', 'アイルランド', 'club', 2.0, 63, 64, 63, 62, '#00843D', '#FFFFFF', 'BOTH'],
+      ['bohe', 'ボヘミアンFC', 'Bohemian FC', 'SSE Airtricity PD', 'アイルランド', 'club', 2.0, 61, 62, 61, 60, '#D71920', '#000000', 'BOTH'],
+
+      // --- WOMEN'S TOP CLUBS (Liga F, WSL, Arkema PL, Frauen-Bundesliga, NWSL) ---
+      ['fcb_w', 'FCバルセロナ・フェメニ', 'FC Barcelona Femení', 'Liga F', 'スペイン', 'women_club', 5.0, 88, 89, 89, 86, '#A50044', '#004D98', 'BOTH'],
+      ['ol_w', 'OLリヨン・フェミナン', 'OL Lyonnes', 'Arkema PL', 'フランス', 'women_club', 5.0, 86, 87, 86, 85, '#FFFFFF', '#004170', 'BOTH'],
+      ['che_w', 'チェルシーFCウィメン', 'Chelsea Women', 'Barclays WSL', 'イングランド', 'women_club', 5.0, 86, 86, 86, 85, '#034694', '#FFFFFF', 'BOTH'],
+      ['ars_w', 'アーセナル・ウィメン', 'Arsenal Women', 'Barclays WSL', 'イングランド', 'women_club', 4.5, 84, 85, 84, 83, '#EF0107', '#FFFFFF', 'BOTH'],
+      ['rma_w', 'レアル・マドリード・フェメニーノ', 'Real Madrid Femenino', 'Liga F', 'スペイン', 'women_club', 4.5, 84, 85, 84, 82, '#FFFFFF', '#FEBE10', 'BOTH'],
+      ['bay_w', 'バイエルン・フラウエン', 'FC Bayern München (W)', 'Google Pixel FBL', 'ドイツ', 'women_club', 4.5, 84, 84, 84, 83, '#DC052D', '#FFFFFF', 'BOTH'],
+      ['wob_w', 'ヴォルフスブルク・フラウエン', 'VfL Wolfsburg (W)', 'Google Pixel FBL', 'ドイツ', 'women_club', 4.5, 83, 84, 83, 82, '#65B32E', '#FFFFFF', 'BOTH'],
+      ['mci_w', 'マンチェスター・シティWFC', 'Manchester City Women', 'Barclays WSL', 'イングランド', 'women_club', 4.5, 83, 84, 83, 82, '#6CABDD', '#1C2C5B', 'BOTH'],
+      ['psg_w', 'PSGフェミナン', 'Paris Saint-Germain (W)', 'Arkema PL', 'フランス', 'women_club', 4.5, 82, 83, 82, 81, '#004170', '#DA291C', 'BOTH'],
+      ['got_w', 'NJ/NYゴッサムFC', 'NJ/NY Gotham FC', 'NWSL', 'アメリカ', 'women_club', 4.5, 82, 82, 83, 81, '#000000', '#9ADBE8', 'BOTH'],
+      ['por_w', 'ポートランド・ソーンズ', 'Portland Thorns FC', 'NWSL', 'アメリカ', 'women_club', 4.0, 81, 82, 81, 80, '#981E32', '#000000', 'BOTH'],
+      ['orl_w', 'オーランド・プライド', 'Orlando Pride', 'NWSL', 'アメリカ', 'women_club', 4.5, 82, 84, 81, 81, '#61259E', '#00A9E0', 'BOTH'],
+      ['juv_w', 'ユヴェントス・ウィメン', 'Juventus Women', 'Serie A Femminile', 'イタリア', 'women_club', 4.0, 80, 81, 80, 79, '#000000', '#FFFFFF', 'BOTH'],
+
+      // --- MEN'S NATIONAL TEAMS ---
+      ['nat_esp', 'スペイン代表', 'Spain', "Men's National", 'スペイン', 'national', 5.0, 86, 86, 87, 84, '#AA151B', '#F1BF00', 'BOTH'],
+      ['nat_fra', 'フランス代表', 'France', "Men's National", 'フランス', 'national', 5.0, 86, 88, 85, 85, '#002395', '#FFFFFF', 'BOTH'],
+      ['nat_eng', 'イングランド代表', 'England', "Men's National", 'イングランド', 'national', 5.0, 86, 87, 86, 83, '#FFFFFF', '#002366', 'BOTH'],
+      ['nat_arg', 'アルゼンチン代表', 'Argentina', "Men's National", 'アルゼンチン', 'national', 5.0, 85, 86, 85, 84, '#75AADB', '#FFFFFF', 'BOTH'],
+      ['nat_por', 'ポルトガル代表', 'Portugal', "Men's National", 'ポルトガル', 'national', 5.0, 85, 85, 86, 84, '#E42518', '#006600', 'BOTH'],
+      ['nat_ger', 'ドイツ代表', 'Germany', "Men's National", 'ドイツ', 'national', 5.0, 85, 84, 86, 84, '#FFFFFF', '#000000', 'BOTH'],
+      ['nat_ned', 'オランダ代表', 'Netherlands', "Men's National", 'オランダ', 'national', 4.5, 84, 82, 84, 85, '#F36C21', '#FFFFFF', 'BOTH'],
+      ['nat_ita', 'イタリア代表', 'Italy', "Men's National", 'イタリア', 'national', 4.5, 83, 82, 84, 83, '#0064AA', '#FFFFFF', 'BOTH'],
+      ['nat_bel', 'ベルギー代表', 'Belgium', "Men's National", 'ベルギー', 'national', 4.5, 82, 83, 83, 79, '#E30613', '#000000', 'BOTH'],
+      ['nat_cro', 'クロアチア代表', 'Croatia', "Men's National", 'クロアチア', 'national', 4.0, 80, 79, 82, 80, '#FF0000', '#FFFFFF', 'BOTH'],
+      ['nat_mar', 'モロッコ代表', 'Morocco', "Men's National", 'モロッコ', 'national', 4.0, 80, 80, 80, 80, '#C1272D', '#006233', 'BOTH'],
+      ['nat_usa', 'アメリカ代表', 'United States', "Men's National", 'アメリカ', 'national', 4.0, 78, 79, 79, 77, '#FFFFFF', '#002868', 'BOTH'],
+      ['nat_mex', 'メキシコ代表', 'Mexico', "Men's National", 'メキシコ', 'national', 4.0, 78, 79, 78, 77, '#006847', '#CE1126', 'BOTH'],
+      ['nat_den', 'デンマーク代表', 'Denmark', "Men's National", 'デンマーク', 'national', 4.0, 79, 78, 80, 79, '#C60C30', '#FFFFFF', 'BOTH'],
+      ['nat_sui', 'スイス代表', 'Switzerland', "Men's National", 'スイス', 'national', 4.0, 79, 78, 80, 79, '#D52B1E', '#FFFFFF', 'BOTH'],
+      ['nat_aut', 'オーストリア代表', 'Austria', "Men's National", 'オーストリア', 'national', 4.0, 79, 78, 80, 78, '#ED2939', '#FFFFFF', 'BOTH'],
+      ['nat_tur', 'トルコ代表', 'Türkiye', "Men's National", 'トルコ', 'national', 4.0, 79, 80, 80, 78, '#E30A17', '#FFFFFF', 'BOTH'],
+      ['nat_nor', 'ノルウェー代表', 'Norway', "Men's National", 'ノルウェー', 'national', 4.0, 79, 83, 79, 76, '#BA0C2F', '#00205B', 'BOTH'],
+      ['nat_swe', 'スウェーデン代表', 'Sweden', "Men's National", 'スウェーデン', 'national', 4.0, 78, 81, 77, 76, '#FECC02', '#006AA7', 'BOTH'],
+      ['nat_kor', '韓国代表', 'Korea Republic', "Men's National", '韓国', 'national', 3.5, 77, 79, 76, 77, '#CD2E3A', '#000000', 'BOTH'],
+      ['nat_pol', 'ポーランド代表', 'Poland', "Men's National", 'ポーランド', 'national', 3.5, 77, 79, 77, 76, '#FFFFFF', '#DC143C', 'BOTH'],
+      ['nat_sco', 'スコットランド代表', 'Scotland', "Men's National", 'スコットランド', 'national', 3.5, 77, 76, 78, 76, '#002B5C', '#FFFFFF', 'BOTH'],
+      ['nat_ukr', 'ウクライナ代表', 'Ukraine', "Men's National", 'ウクライナ', 'national', 3.5, 77, 78, 77, 76, '#FFD700', '#0057B7', 'BOTH'],
+      ['nat_hun', 'ハンガリー代表', 'Hungary', "Men's National", 'ハンガリー', 'national', 3.5, 76, 76, 77, 76, '#CE2939', '#477050', 'BOTH'],
+      ['nat_cze', 'チェコ代表', 'Czechia', "Men's National", 'チェコ', 'national', 3.5, 76, 77, 76, 75, '#D7141A', '#11457E', 'BOTH'],
+      ['nat_gha', 'ガーナ代表', 'Ghana', "Men's National", 'ガーナ', 'national', 3.5, 76, 77, 76, 75, '#FFFFFF', '#CE1126', 'BOTH'],
+      ['nat_rou', 'ルーマニア代表', 'Romania', "Men's National", 'ルーマニア', 'national', 3.5, 74, 74, 75, 74, '#FCD116', '#002B7F', 'BOTH'],
+      ['nat_isl', 'アイスランド代表', 'Iceland', "Men's National", 'アイスランド', 'national', 3.0, 72, 73, 72, 71, '#02529C', '#DC1E35', 'BOTH'],
+      ['nat_nzl', 'ニュージーランド代表', 'New Zealand', "Men's National", 'ニュージーランド', 'national', 3.0, 71, 72, 71, 70, '#000000', '#FFFFFF', 'BOTH'],
+
+      // --- WOMEN'S NATIONAL TEAMS ---
+      ['wnat_esp', 'スペイン女子代表', 'Spain (W)', "Women's National", 'スペイン', 'women_national', 5.0, 87, 87, 88, 85, '#AA151B', '#F1BF00', 'BOTH'],
+      ['wnat_usa', 'アメリカ女子代表', 'United States (W)', "Women's National", 'アメリカ', 'women_national', 5.0, 86, 87, 86, 85, '#FFFFFF', '#002868', 'BOTH'],
+      ['wnat_eng', 'イングランド女子代表', 'England (W)', "Women's National", 'イングランド', 'women_national', 5.0, 85, 85, 86, 84, '#FFFFFF', '#002366', 'BOTH'],
+      ['wnat_fra', 'フランス女子代表', 'France (W)', "Women's National", 'フランス', 'women_national', 5.0, 85, 86, 85, 84, '#002395', '#FFFFFF', 'BOTH'],
+      ['wnat_ger', 'ドイツ女子代表', 'Germany (W)', "Women's National", 'ドイツ', 'women_national', 4.5, 84, 85, 84, 83, '#FFFFFF', '#000000', 'BOTH'],
+      ['wnat_swe', 'スウェーデン女子代表', 'Sweden (W)', "Women's National", 'スウェーデン', 'women_national', 4.5, 83, 84, 83, 83, '#FECC02', '#006AA7', 'BOTH'],
+      ['wnat_ned', 'オランダ女子代表', 'Netherlands (W)', "Women's National", 'オランダ', 'women_national', 4.5, 83, 84, 83, 82, '#F36C21', '#FFFFFF', 'BOTH'],
+      ['wnat_can', 'カナダ女子代表', 'Canada (W)', "Women's National", 'カナダ', 'women_national', 4.5, 82, 82, 82, 82, '#D80621', '#FFFFFF', 'BOTH'],
+      ['wnat_bra', 'ブラジル女子代表', 'Brazil (W)', "Women's National", 'ブラジル', 'women_national', 4.5, 82, 83, 82, 81, '#FFDF00', '#009C3B', 'BOTH'],
+      ['wnat_nor', 'ノルウェー女子代表', 'Norway (W)', "Women's National", 'ノルウェー', 'women_national', 4.5, 82, 85, 82, 79, '#BA0C2F', '#00205B', 'BOTH'],
+      ['wnat_aus', 'オーストラリア女子代表', 'Australia (W)', "Women's National", 'オーストラリア', 'women_national', 4.0, 81, 82, 81, 80, '#FFCD00', '#00843D', 'BOTH'],
+      ['wnat_ita', 'イタリア女子代表', 'Italy (W)', "Women's National", 'イタリア', 'women_national', 4.0, 80, 80, 80, 79, '#0064AA', '#FFFFFF', 'BOTH'],
+    ];
+
+    const TEAMS = RAW_TEAMS.map(t => ({
+      id: t[0],
+      jp: t[1],
+      en: t[2],
+      league: t[3],
+      country: t[4],
+      category: t[5],
+      stars: t[6],
+      ovr: t[7],
+      atk: t[8],
+      mid: t[9],
+      def: t[10],
+      c1: t[11],
+      c2: t[12],
+      editions: t[13]
+    }));
+
+    const TOP_5_LEAGUES = new Set([
+      'Premier League',
+      'LALIGA EA SPORTS',
+      'Bundesliga',
+      'Serie A Enilive',
+      "Ligue 1 McDonald's"
+    ]);
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const MAX_REROLLS = 2;
+
+    const state = {
+      edition: 'FC27',      // 'FC27' | 'FC26'
+      choiceCount: 4,       // 3 | 4 | 5 | 6
+      p1Choices: [],
+      p2Choices: [],
+      p1Selected: null,
+      p2Selected: null,
+      p1RerollsLeft: MAX_REROLLS,
+      p2RerollsLeft: MAX_REROLLS,
+      isDrawing: false,
+      usedTeamIds: new Set(),
+      history: []
+    };
+
+    // Update reroll button labels and disabled states for both players
+    function updateRerollButtons() {
+      [1, 2].forEach(playerNum => {
+        const left = playerNum === 1 ? state.p1RerollsLeft : state.p2RerollsLeft;
+        const choices = playerNum === 1 ? state.p1Choices : state.p2Choices;
+        const btn = document.getElementById(`btn-reroll-p${playerNum}`);
+        const label = document.getElementById(`reroll-p${playerNum}-label`);
+
+        if (!btn || !label) return;
+
+        if (left > 0) {
+          label.textContent = `引き直し（残り${left}回）`;
+        } else {
+          label.textContent = '引き直し不可（0回）';
+        }
+
+        btn.disabled = state.isDrawing || choices.length === 0 || left <= 0;
+      });
+    }
+
+    // =========================================================================
+    // 4. FILTERING & POOL MANAGEMENT
+    // =========================================================================
+    function getFilteredPool() {
+      const poolFilter = document.getElementById('pool-filter').value;
+      const starFilter = document.getElementById('star-filter').value;
+      const includeWomen = document.getElementById('toggle-women').checked;
+
+      return TEAMS.filter(team => {
+        // Edition filter (FC27 vs FC26)
+        if (team.editions !== 'BOTH' && team.editions !== state.edition) {
+          return false;
+        }
+
+        // Women's team toggle
+        const isWomen = team.category === 'women_club' || team.category === 'women_national';
+        if (!includeWomen && isWomen) {
+          return false;
+        }
+
+        // Category filter
+        if (poolFilter === 'clubs') {
+          if (team.category !== 'club' && team.category !== 'women_club') return false;
+        } else if (poolFilter === 'top5') {
+          if (!TOP_5_LEAGUES.has(team.league)) return false;
+        } else if (poolFilter === 'national') {
+          if (team.category !== 'national' && team.category !== 'women_national') return false;
+        }
+
+        // Star rating filter
+        if (starFilter === '4.5plus' && team.stars < 4.5) return false;
+        if (starFilter === '3.5to4.5' && (team.stars < 3.5 || team.stars > 4.5)) return false;
+        if (starFilter === '3.5under' && team.stars > 3.5) return false;
+
+        return true;
+      });
+    }
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function updatePoolInfo() {
+      const pool = getFilteredPool();
+      document.getElementById('pool-count-label').textContent = `${pool.length} チーム`;
+
+      const usedCountEl = document.getElementById('used-count');
+      const resetBtn = document.getElementById('btn-reset-used');
+      usedCountEl.textContent = state.usedTeamIds.size;
+      if (state.usedTeamIds.size > 0) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function resetUsedPool() {
+      state.usedTeamIds.clear();
+      updatePoolInfo();
+      showToast('使用済みチームの履歴をリセットしました');
+    }
+
+    function setEdition(edition) {
+      state.edition = edition;
+      const btn27 = document.getElementById('btn-ed-fc27');
+      const btn26 = document.getElementById('btn-ed-fc26');
+      const note = document.getElementById('edition-note');
+
+      if (edition === 'FC27') {
+        btn27.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all bg-lime-300 text-slate-950 shadow';
+        btn26.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all text-slate-400 hover:text-white';
+        note.textContent = 'FC 27 ロスター適用中（Liga MX復活・26/27昇降格反映）';
+      } else {
+        btn26.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all bg-lime-300 text-slate-950 shadow';
+        btn27.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all text-slate-400 hover:text-white';
+        note.textContent = 'FC 26 ロスター適用中（25/26シーズン構成）';
+      }
+
+      playSound('select');
+      updatePoolInfo();
+      showToast(`${edition} ロスターに切り替えました`);
+    }
+
+    function setChoiceCount(count) {
+      state.choiceCount = count;
+      document.querySelectorAll('#choice-count-group .choice-btn').forEach(btn => {
+        const val = Number(btn.dataset.count);
+        if (val === count) {
+          btn.className = 'choice-btn py-2 rounded-lg text-sm font-black bg-lime-300 text-slate-950 shadow transition';
+        } else {
+          btn.className = 'choice-btn py-2 rounded-lg text-sm font-black bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        }
+      });
+      playSound('select');
+    }
+
+    // =========================================================================
+    // 5. DRAW & REROLL LOGIC
+    // =========================================================================
+    function drawHandForPlayers() {
+      const noDup = document.getElementById('toggle-nodup').checked;
+      const balanceMode = document.getElementById('balance-mode').value;
+      const fullPool = getFilteredPool();
+      const needed = state.choiceCount * 2;
+
+      if (fullPool.length < needed) {
+        showToast(`チーム数が不足しています（必要: ${needed} / 現在: ${fullPool.length}）`);
+        return null;
+      }
+
+      let workingPool = fullPool;
+      if (noDup) {
+        const unused = fullPool.filter(t => !state.usedTeamIds.has(t.id));
+        if (unused.length >= needed) {
+          workingPool = unused;
+        } else {
+          state.usedTeamIds.clear();
+          updatePoolInfo();
+          showToast('全チーム一巡したため、使用済みリストを自動リセットしました');
+        }
+      }
+
+      if (balanceMode === 'balanced') {
+        // Group teams by star rating and deal matching pairs to P1 & P2
+        const buckets = new Map();
+        workingPool.forEach(t => {
+          const key = t.stars.toFixed(1);
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(t);
+        });
+        buckets.forEach((arr, key) => buckets.set(key, shuffleArray(arr)));
+
+        const p1 = [];
+        const p2 = [];
+        const keys = Array.from(buckets.keys());
+
+        let guard = 0;
+        while (p1.length < state.choiceCount && guard < 200) {
+          guard++;
+          const eligible = keys.filter(k => buckets.get(k).length >= 2);
+          if (eligible.length === 0) break;
+          const k = eligible[Math.floor(Math.random() * eligible.length)];
+          p1.push(buckets.get(k).pop());
+          p2.push(buckets.get(k).pop());
+        }
+
+        // Fill any remaining slots if exact star pairs ran out
+        const pickedIds = new Set([...p1, ...p2].map(t => t.id));
+        const remainder = shuffleArray(workingPool.filter(t => !pickedIds.has(t.id)));
+        while (p1.length < state.choiceCount && remainder.length > 0) p1.push(remainder.pop());
+        while (p2.length < state.choiceCount && remainder.length > 0) p2.push(remainder.pop());
+
+        return { p1: shuffleArray(p1), p2: shuffleArray(p2) };
+      }
+
+      // Classic complete random draw
+      const shuffled = shuffleArray(workingPool);
+      return {
+        p1: shuffled.slice(0, state.choiceCount),
+        p2: shuffled.slice(state.choiceCount, needed)
+      };
+    }
+
+    function startDraw() {
+      if (state.isDrawing) return;
+      const result = drawHandForPlayers();
+      if (!result) return;
+
+      state.isDrawing = true;
+      state.p1Selected = null;
+      state.p2Selected = null;
+      state.p1RerollsLeft = MAX_REROLLS;
+      state.p2RerollsLeft = MAX_REROLLS;
+
+      document.getElementById('kickoff-banner').classList.add('hidden');
+      updateRerollButtons();
+
+      const fullPool = getFilteredPool();
+      let ticks = 0;
+      const maxTicks = 9;
+
+      // Slot-machine shuffle animation before final reveal
+      const interval = setInterval(() => {
+        ticks++;
+        playSound('tick');
+
+        if (ticks < maxTicks) {
+          const temp1 = shuffleArray(fullPool).slice(0, state.choiceCount);
+          const temp2 = shuffleArray(fullPool).slice(0, state.choiceCount);
+          renderShufflingCards(1, temp1);
+          renderShufflingCards(2, temp2);
+        } else {
+          clearInterval(interval);
+          state.p1Choices = result.p1;
+          state.p2Choices = result.p2;
+          state.isDrawing = false;
+
+          if (document.getElementById('toggle-nodup').checked) {
+            result.p1.forEach(t => state.usedTeamIds.add(t.id));
+            result.p2.forEach(t => state.usedTeamIds.add(t.id));
+            updatePoolInfo();
+          }
+
+          updateRerollButtons();
+
+          playSound('reveal');
+          renderDraftBoards();
+        }
+      }, 65);
+    }
+
+    function rerollPlayer(playerNum) {
+      if (state.isDrawing) return;
+      if (playerNum === 1 && state.p1RerollsLeft <= 0) return;
+      if (playerNum === 2 && state.p2RerollsLeft <= 0) return;
+
+      const noDup = document.getElementById('toggle-nodup').checked;
+      const currentIds = new Set([
+        ...state.p1Choices.map(t => t.id),
+        ...state.p2Choices.map(t => t.id)
+      ]);
+
+      let pool = getFilteredPool().filter(t => !currentIds.has(t.id));
+      if (noDup) {
+        const unused = pool.filter(t => !state.usedTeamIds.has(t.id));
+        if (unused.length >= state.choiceCount) pool = unused;
+      }
+
+      if (pool.length < state.choiceCount) {
+        showToast('引き直し用の残りチームが不足しています');
+        return;
+      }
+
+      const newHand = shuffleArray(pool).slice(0, state.choiceCount);
+      if (noDup) {
+        newHand.forEach(t => state.usedTeamIds.add(t.id));
+        updatePoolInfo();
+      }
+
+      let remaining = 0;
+      if (playerNum === 1) {
+        state.p1Choices = newHand;
+        state.p1Selected = null;
+        state.p1RerollsLeft = Math.max(0, state.p1RerollsLeft - 1);
+        remaining = state.p1RerollsLeft;
+      } else {
+        state.p2Choices = newHand;
+        state.p2Selected = null;
+        state.p2RerollsLeft = Math.max(0, state.p2RerollsLeft - 1);
+        remaining = state.p2RerollsLeft;
+      }
+
+      updateRerollButtons();
+      document.getElementById('kickoff-banner').classList.add('hidden');
+      playSound('reveal');
+      renderDraftBoards();
+      showToast(`PLAYER ${playerNum} が候補を引き直しました！（残り${remaining}回）`);
+    }
+
+    // =========================================================================
+    // 6. SVG CREST & STAR RATING RENDERERS
+    // =========================================================================
+    function getInitials(team) {
+      const words = team.en.replace(/\(.*?\)/g, '').trim().split(/\s+/);
+      if (words.length >= 2) {
+        return (words[0][0] + words[1][0] + (words[2] ? words[2][0] : '')).toUpperCase().slice(0, 3);
+      }
+      return team.en.slice(0, 3).toUpperCase();
+    }
+
+    function renderCrestSVG(team, size = 46) {
+      const initials = getInitials(team);
+      const gradId = `crest-${team.id}-${Math.floor(Math.random() * 100000)}`;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" class="shrink-0 drop-shadow-md" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${team.c1}" />
+              <stop offset="100%" stop-color="${team.c2}" />
+            </linearGradient>
+          </defs>
+          <path d="M32 4 L54 12 V30 C54 45 44 55 32 60 C20 55 10 45 10 30 V12 Z"
+                fill="url(#${gradId})" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
+          <path d="M32 7 L51 14 V30 C51 43 42 52 32 56.5 V7 Z"
+                fill="rgba(0,0,0,0.16)" />
+          <text x="32" y="36" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif"
+                font-weight="900" font-size="14" letter-spacing="0.5"
+                style="paint-order: stroke; stroke: rgba(0,0,0,0.65); stroke-width: 3px; stroke-linejoin: round;">
+            ${initials}
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderStarsHTML(stars) {
+      const full = Math.floor(stars);
+      const hasHalf = stars % 1 !== 0;
+      const empty = 5 - full - (hasHalf ? 1 : 0);
+      let html = '<span class="inline-flex items-center gap-0.5 text-amber-400 text-xs" aria-label="星' + stars + '">';
+      for (let i = 0; i < full; i++) html += '<span>★</span>';
+      if (hasHalf) html += '<span class="text-amber-300/80">½</span>';
+      for (let i = 0; i < empty; i++) html += '<span class="text-slate-600">★</span>';
+      html += `<span class="ml-1 text-[10px] font-bold text-slate-400">${stars.toFixed(1)}</span></span>`;
+      return html;
+    }
+
+    // =========================================================================
+    // 7. BOARD RENDERING & TEAM SELECTION
+    // =========================================================================
+    function renderShufflingCards(playerNum, teams) {
+      const container = document.getElementById(`p${playerNum}-cards-container`);
+      const statusText = document.getElementById(`p${playerNum}-status-text`);
+      statusText.textContent = '抽選中...';
+
+      container.innerHTML = teams.map(team => `
+        <div class="rounded-xl bg-fc-card/70 border border-slate-700/70 p-3 flex items-center gap-3 opacity-80">
+          ${renderCrestSVG(team, 42)}
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-black text-white truncate">${team.jp}</div>
+            <div class="text-[11px] text-slate-400 truncate">${team.league}</div>
+          </div>
+          <div class="text-base font-black text-slate-500">${team.ovr}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderDraftBoards() {
+      const blindMode = document.getElementById('toggle-blind').checked;
+      const bothSelected = Boolean(state.p1Selected && state.p2Selected);
+
+      [1, 2].forEach(playerNum => {
+        const container = document.getElementById(`p${playerNum}-cards-container`);
+        const statusText = document.getElementById(`p${playerNum}-status-text`);
+        const choices = playerNum === 1 ? state.p1Choices : state.p2Choices;
+        const selected = playerNum === 1 ? state.p1Selected : state.p2Selected;
+        const accentBorder = playerNum === 1 ? 'border-cyan-400 bg-cyan-500/15 shadow-lg shadow-cyan-500/10' : 'border-rose-400 bg-rose-500/15 shadow-lg shadow-rose-500/10';
+        const badgeClass = playerNum === 1 ? 'bg-cyan-400 text-slate-950' : 'bg-rose-500 text-white';
+
+        if (choices.length === 0) {
+          statusText.textContent = '抽選ボタンを押してください';
+          container.innerHTML = `
+            <div class="col-span-full py-12 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              <p class="text-sm font-bold">「抽選スタート」でP${playerNum}の候補が表示されます</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Blind mode: hide choices once this player has locked in, until both players finish
+        if (blindMode && selected && !bothSelected) {
+          statusText.textContent = '🔒 秘密裏にチーム確定済み（相手待ち）';
+          container.innerHTML = `
+            <div class="col-span-full py-10 px-4 text-center rounded-xl bg-slate-900/90 border border-dashed ${playerNum === 1 ? 'border-cyan-400/60' : 'border-rose-400/60'} animate-card-in">
+              <div class="text-2xl mb-2">🔒</div>
+              <p class="text-sm font-black text-white">PLAYER ${playerNum} チーム選択完了！</p>
+              <p class="text-xs text-slate-400 mt-1">相手の選択が終わると同時に公開されます</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (selected) {
+          statusText.textContent = `決定: ${selected.jp} (OVR ${selected.ovr})`;
+        } else {
+          statusText.textContent = `${choices.length}チームから1つをタップして選択`;
+        }
+
+        container.innerHTML = choices.map((team, idx) => {
+          const isSelected = selected && selected.id === team.id;
+          const isDimmed = selected && !isSelected;
+          const isWomen = team.category === 'women_club' || team.category === 'women_national';
+
+          return `
+            <button type="button" onclick="selectTeam(${playerNum}, '${team.id}')"
+              style="animation-delay: ${idx * 45}ms"
+              class="team-card animate-card-in text-left w-full rounded-xl p-3 border relative overflow-hidden
+                     ${isSelected ? accentBorder : 'bg-fc-card border-fc-border hover:border-slate-500'}
+                     ${isDimmed ? 'opacity-50 hover:opacity-90' : ''}">
+              <div class="flex items-start gap-3">
+                ${renderCrestSVG(team, 46)}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-sm font-black text-white truncate">${team.jp}</span>
+                    ${isSelected ? `<span class="shrink-0 text-[10px] font-black px-1.5 py-0.5 rounded ${badgeClass}">決定</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-400 truncate mt-0.5">
+                    ${team.league} ${isWomen ? '• 女子' : ''}
+                  </div>
+                  <div class="mt-1.5 flex items-center justify-between gap-2">
+                    ${renderStarsHTML(team.stars)}
+                    <div class="flex items-center gap-1.5 text-[10px] font-bold">
+                      <span class="px-1.5 py-0.5 rounded bg-slate-900/90 text-lime-300 border border-slate-700 font-black">OVR ${team.ovr}</span>
+                    </div>
+                  </div>
+                  <div class="mt-1.5 grid grid-cols-3 gap-1 text-[10px] text-slate-400">
+                    <div class="bg-slate-900/60 rounded px-1.5 py-0.5 text-center">ATK <span class="text-slate-200 font-bold">${team.atk}</span></div>
+                    <div class="bg-slate-900/60 rounded px-1.5 py-0.5 text-center">MID <span class="text-slate-200 font-bold">${team.mid}</span></div>
+                    <div class="bg-slate-900/60 rounded px-1.5 py-0.5 text-center">DEF <span class="text-slate-200 font-bold">${team.def}</span></div>
+                  </div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      });
+    }
+
+    function selectTeam(playerNum, teamId) {
+      if (state.isDrawing) return;
+      const choices = playerNum === 1 ? state.p1Choices : state.p2Choices;
+      const team = choices.find(t => t.id === teamId);
+      if (!team) return;
+
+      if (playerNum === 1) {
+        state.p1Selected = team;
+      } else {
+        state.p2Selected = team;
+      }
+
+      playSound('select');
+      renderDraftBoards();
+
+      if (state.p1Selected && state.p2Selected) {
+        renderKickoffBanner();
+        playSound('whistle');
+      } else {
+        document.getElementById('kickoff-banner').classList.add('hidden');
+      }
+    }
+
+    function clearSelections() {
+      state.p1Selected = null;
+      state.p2Selected = null;
+      document.getElementById('kickoff-banner').classList.add('hidden');
+      playSound('select');
+      renderDraftBoards();
+    }
+
+    function renderKickoffBanner() {
+      const p1 = state.p1Selected;
+      const p2 = state.p2Selected;
+      if (!p1 || !p2) return;
+
+      const banner = document.getElementById('kickoff-banner');
+      const diff = Math.abs(p1.ovr - p2.ovr);
+      document.getElementById('kickoff-ovr-diff').textContent = `OVR差 ${diff}`;
+
+      document.getElementById('kickoff-p1-card').innerHTML = `
+        ${renderCrestSVG(p1, 56)}
+        <div class="min-w-0 flex-1">
+          <span class="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-cyan-400 text-slate-950 mb-1">PLAYER 1 (HOME)</span>
+          <div class="text-base sm:text-lg font-black text-white truncate">${p1.jp}</div>
+          <div class="text-xs text-slate-400 truncate">${p1.league} (${p1.country})</div>
+          <div class="mt-1 flex items-center gap-2">
+            ${renderStarsHTML(p1.stars)}
+            <span class="text-xs font-black text-lime-300">OVR ${p1.ovr}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('kickoff-p2-card').innerHTML = `
+        ${renderCrestSVG(p2, 56)}
+        <div class="min-w-0 flex-1">
+          <span class="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-rose-500 text-white mb-1">PLAYER 2 (AWAY)</span>
+          <div class="text-base sm:text-lg font-black text-white truncate">${p2.jp}</div>
+          <div class="text-xs text-slate-400 truncate">${p2.league} (${p2.country})</div>
+          <div class="mt-1 flex items-center gap-2">
+            ${renderStarsHTML(p2.stars)}
+            <span class="text-xs font-black text-lime-300">OVR ${p2.ovr}</span>
+          </div>
+        </div>
+      `;
+
+      const stats = [
+        { label: 'ATK (攻撃)', v1: p1.atk, v2: p2.atk },
+        { label: 'MID (中盤)', v1: p1.mid, v2: p2.mid },
+        { label: 'DEF (守備)', v1: p1.def, v2: p2.def }
+      ];
+
+      document.getElementById('kickoff-comparison').innerHTML = stats.map(s => {
+        const total = s.v1 + s.v2 || 1;
+        const pct1 = Math.round((s.v1 / total) * 100);
+        return `
+          <div class="flex items-center gap-3 text-xs">
+            <span class="w-8 text-right font-black ${s.v1 >= s.v2 ? 'text-cyan-300' : 'text-slate-400'}">${s.v1}</span>
+            <div class="flex-1">
+              <div class="text-[10px] text-center text-slate-400 font-bold mb-0.5">${s.label}</div>
+              <div class="h-2 rounded-full bg-rose-500/80 overflow-hidden flex">
+                <div class="h-full bg-cyan-400 transition-all duration-500" style="width: ${pct1}%"></div>
+              </div>
+            </div>
+            <span class="w-8 text-left font-black ${s.v2 >= s.v1 ? 'text-rose-300' : 'text-slate-400'}">${s.v2}</span>
+          </div>
+        `;
+      }).join('');
+
+      banner.classList.remove('hidden');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // 8. HISTORY & TOAST NOTIFICATIONS
+    // =========================================================================
+    function confirmAndNextMatch() {
+      if (state.p1Selected && state.p2Selected) {
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 5);
+        state.history.unshift({
+          time: timeStr,
+          edition: state.edition,
+          p1: state.p1Selected,
+          p2: state.p2Selected
+        });
+        renderHistory();
+      }
+      startDraw();
+    }
+
+    function renderHistory() {
+      const badge = document.getElementById('history-badge');
+      const list = document.getElementById('history-list');
+      badge.textContent = state.history.length;
+
+      if (state.history.length === 0) {
+        list.innerHTML = '<p class="text-center text-xs text-slate-500 py-8">まだ確定した対戦履歴がありません。</p>';
+        return;
+      }
+
+      list.innerHTML = state.history.map((item, idx) => `
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-lime-300">#${state.history.length - idx}</span>
+            <span class="text-[10px] font-bold text-slate-400">[${item.edition}]</span>
+            <span class="font-bold text-cyan-300 truncate">${item.p1.jp}</span>
+            <span class="text-slate-500 font-black italic">vs</span>
+            <span class="font-bold text-rose-300 truncate">${item.p2.jp}</span>
+          </div>
+          <span class="text-[11px] text-slate-500 shrink-0">${item.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleHistoryModal() {
+      const modal = document.getElementById('history-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    function clearHistory() {
+      state.history = [];
+      renderHistory();
+      showToast('対戦履歴をクリアしました');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updatePoolInfo();
+      updateRerollButtons();
+      renderHistory();
+    });
+  </script>
 </body>
 </html>
